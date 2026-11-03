@@ -22,9 +22,10 @@ com folga.
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Any, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from services.collectors import liquipedia_rate_limit
 from services.collectors.base import BaseCollector, RawRecord
@@ -41,15 +42,30 @@ logger = logging.getLogger(__name__)
 URL_API = "https://liquipedia.net/{wiki}/api.php"
 
 
-def torneios_conhecidos(jogo: str) -> list[str]:
-    """Os nomes de torneio distintos que ja apareceram na agenda deste jogo."""
+def torneios_conhecidos(jogo: str, dias_recentes: int = 30) -> list[str]:
+    """Os nomes de torneio distintos da agenda deste jogo que sejam recentes ou em andamento.
+
+    Filtra torneios com pelo menos uma partida nos ultimos `dias_recentes`
+    ou com resultado ainda pendente (`vitoria_a IS NULL`). Evita reprocessar
+    torneios antigos e concluidos a cada ciclo, mantendo as chamadas parse
+    restritas ao que ainda pode ter atualizacao.
+    """
     with session_scope() as sessao:
         id_jogo = sessao.scalar(select(DimJogo.id_jogo).where(DimJogo.codigo == jogo))
         if id_jogo is None:
             return []
+
+        limite = datetime.now(timezone.utc) - timedelta(days=dias_recentes)
         linhas = sessao.scalars(
             select(AgendaPartida.torneio)
-            .where(AgendaPartida.id_jogo == id_jogo, AgendaPartida.torneio.is_not(None))
+            .where(
+                AgendaPartida.id_jogo == id_jogo,
+                AgendaPartida.torneio.is_not(None),
+                or_(
+                    AgendaPartida.inicio_previsto >= limite,
+                    AgendaPartida.vitoria_a.is_(None),
+                ),
+            )
             .distinct()
         )
         return [t for t in linhas if t]

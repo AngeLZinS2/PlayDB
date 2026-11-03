@@ -140,3 +140,123 @@ def test_placar_nao_numerico_vira_none():
     partidas = parse_bracket(html, "x")
     assert partidas[0].vitoria_a is True
     assert (partidas[0].placar_a, partidas[0].placar_b) == (None, None)
+
+
+
+# ---------------------------------------------------------------------------
+# Testes de torneios_conhecidos (filtro de 30 dias e partidas pendentes)
+# ---------------------------------------------------------------------------
+
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from models.models import AgendaPartida, Base, DimJogo
+from services.collectors.liquipedia_bracket_collector import torneios_conhecidos
+
+
+@pytest.fixture
+def db_torneios_sqlite(monkeypatch):
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine, tables=[DimJogo.__table__, AgendaPartida.__table__])
+    session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
+
+    @contextmanager
+    def _mock_session_scope():
+        sess = session_factory()
+        try:
+            yield sess
+            sess.commit()
+        except Exception:
+            sess.rollback()
+            raise
+        finally:
+            sess.close()
+
+    monkeypatch.setattr("services.collectors.liquipedia_bracket_collector.session_scope", _mock_session_scope)
+
+    agora = datetime.now(timezone.utc)
+    with _mock_session_scope() as sess:
+        sess.add(DimJogo(id_jogo=1, codigo="counterstrike", nome="Counter-Strike"))
+
+        # 1. Torneio recente concluido (10 dias atras, vitoria_a=True) -> DEVE VIR
+        sess.add(AgendaPartida(
+            id=1,
+            id_jogo=1,
+            id_externo="m1",
+            equipe_a_nome="Team Spirit",
+            equipe_b_nome="FaZe Clan",
+            torneio="IEM Recent Major",
+            inicio_previsto=agora - timedelta(days=10),
+            coletado_em=agora,
+            vitoria_a=True,
+        ))
+
+        # 2. Torneio antigo concluido (45 dias atras, vitoria_a=False) -> DEVE SER IGNORADO
+        sess.add(AgendaPartida(
+            id=2,
+            id_jogo=1,
+            id_externo="m2",
+            equipe_a_nome="NaVi",
+            equipe_b_nome="Vitality",
+            torneio="Blast Old Concluded",
+            inicio_previsto=agora - timedelta(days=45),
+            coletado_em=agora,
+            vitoria_a=False,
+        ))
+
+        # 3. Torneio antigo mas com resultado PENDENTE (60 dias atras, vitoria_a=None) -> DEVE VIR
+        sess.add(AgendaPartida(
+            id=3,
+            id_jogo=1,
+            id_externo="m3",
+            equipe_a_nome="MOUZ",
+            equipe_b_nome="G2 Esports",
+            torneio="EPL Old Pending",
+            inicio_previsto=agora - timedelta(days=60),
+            coletado_em=agora,
+            vitoria_a=None,
+        ))
+
+        # 4. Outra partida do mesmo torneio recente para confirmar deduplicacao (distinct)
+        sess.add(AgendaPartida(
+            id=4,
+            id_jogo=1,
+            id_externo="m4",
+            equipe_a_nome="Astralis",
+            equipe_b_nome="Heroic",
+            torneio="IEM Recent Major",
+            inicio_previsto=agora - timedelta(days=5),
+            coletado_em=agora,
+            vitoria_a=True,
+        ))
+
+        # 5. Partida com torneio None -> NAO deve gerar erro nem string vazia
+        sess.add(AgendaPartida(
+            id=5,
+            id_jogo=1,
+            id_externo="m5",
+            equipe_a_nome="Showmatch A",
+            equipe_b_nome="Showmatch B",
+            torneio=None,
+            inicio_previsto=agora,
+            coletado_em=agora,
+            vitoria_a=None,
+        ))
+
+    return engine
+
+
+def test_torneios_conhecidos_filtra_antigos_e_preserva_pendentes(db_torneios_sqlite):
+    """Testa se torneios_conhecidos() filtra torneios concluidos ha mais de 30 dias,
+    mas mantem torneios recentes (< 30 dias) e torneios com partidas pendentes (vitoria_a IS NULL).
+    """
+    torneios = torneios_conhecidos("counterstrike", dias_recentes=30)
+    assert set(torneios) == {"IEM Recent Major", "EPL Old Pending"}
+    assert "Blast Old Concluded" not in torneios
+    assert None not in torneios
+
+
+def test_torneios_conhecidos_jogo_inexistente(db_torneios_sqlite):
+    """Jogo inexistente deve retornar lista vazia sem levantar excecao."""
+    assert torneios_conhecidos("jogo_inexistente") == []
