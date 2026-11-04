@@ -1,13 +1,13 @@
-/**
- * O trilho lateral fixo — só no desktop (`lg+`).
+﻿/**
+ * O trilho lateral fixo â€” sÃ³ no desktop (`lg+`).
  *
- * A navegação da `BarraSuperior` é uma fileira de ícones sem rótulo, boa para
+ * A navegaÃ§Ã£o da `BarraSuperior` Ã© uma fileira de Ã­cones sem rÃ³tulo, boa para
  * caber numa barra estreita mas ruim para orientar. Numa tela larga sobra
- * espaço: aqui a mesma navegação vira uma coluna rotulada, com E-Sports
- * expandido nos jogos que têm dado coletado — cada um com a cor do jogo no
+ * espaÃ§o: aqui a mesma navegaÃ§Ã£o vira uma coluna rotulada, com E-Sports
+ * expandido nos jogos que tÃªm dado coletado â€” cada um com a cor do jogo no
  * marcador.
  *
- * Abaixo de `lg` este componente não renderiza; ali valem a `BarraSuperior`
+ * Abaixo de `lg` este componente nÃ£o renderiza; ali valem a `BarraSuperior`
  * (tablet) e a `NavInferior` (celular).
  */
 
@@ -50,7 +50,7 @@ export function TrilhoLateral() {
   const jogoAtual = pathname.startsWith("/esports/") ? pathname.split("/")[2] : undefined;
 
   return (
-    <aside className="fixed left-0 top-0 z-40 hidden h-screen w-60 flex-col border-r border-outline-variant/25 bg-surface-container-lowest px-space-sm py-space-base lg:flex">
+    <aside className="hidden">
       <NavLink to="/painel" className="mb-space-lg flex items-center gap-space-sm px-space-sm">
         <img src="/logo-icone.png" alt="" className="h-7 w-7 shrink-0 object-contain" />
         <span className="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">
@@ -122,9 +122,9 @@ export function TrilhoLateral() {
             );
           }
 
-          // "Perfil" é o mesmo link de sempre, mas logado ele vira a
-          // identidade da conta (foto + nome) em vez de ícone genérico +
-          // rótulo — sem duplicar em outro lugar da barra.
+          // "Perfil" Ã© o mesmo link de sempre, mas logado ele vira a
+          // identidade da conta (foto + nome) em vez de Ã­cone genÃ©rico +
+          // rÃ³tulo â€” sem duplicar em outro lugar da barra.
           if (item.rota === "/perfil" && usuario) {
             return (
               <NavLink
@@ -178,9 +178,9 @@ export function TrilhoLateral() {
           );
         })}
 
-        {/* Painel Admin — não é um item de `NAVEGACAO`: só existe pra conta
-            do dono do site (`ADMIN_FIREBASE_UIDS` no backend). Ninguém mais
-            vê este link, nem logado; quem tentar `/admin` na unha esbarra no
+        {/* Painel Admin â€” nÃ£o Ã© um item de `NAVEGACAO`: sÃ³ existe pra conta
+            do dono do site (`ADMIN_FIREBASE_UIDS` no backend). NinguÃ©m mais
+            vÃª este link, nem logado; quem tentar `/admin` na unha esbarra no
             403 do backend do mesmo jeito. */}
         {souAdmin.data?.admin && (
           <NavLink
@@ -197,8 +197,8 @@ export function TrilhoLateral() {
           </NavLink>
         )}
 
-        {/* Sai da SPA: `/mobile.html` é página estática (Vite `public/`). Por
-            isso `<a>` de verdade, não `<NavLink>`. */}
+        {/* Sai da SPA: `/mobile.html` Ã© pÃ¡gina estÃ¡tica (Vite `public/`). Por
+            isso `<a>` de verdade, nÃ£o `<NavLink>`. */}
         <a
           href="/mobile.html"
           className={`${ITEM} ${INATIVO} mt-space-sm border-t border-outline-variant/25 pt-space-md`}
@@ -218,3 +218,6 @@ export function TrilhoLateral() {
     </aside>
   );
 }
+
+
+

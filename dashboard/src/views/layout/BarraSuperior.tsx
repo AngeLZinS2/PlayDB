@@ -1,4 +1,4 @@
-/**
+﻿/**
  * A barra superior unica: marca, navegacao e status da API.
  *
  * Ate aqui eram duas pecas - uma lateral fixa (marca + a lista de telas +
@@ -32,13 +32,11 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
-import { useDestaquesHome, useSaude } from "@models/api/consultas";
+import { useSaude } from "@models/api/consultas";
 import { Icone } from "@views/componentes/base";
 import { MenuEsports } from "@views/componentes/MenuEsports";
 import { SeletorIdioma } from "@views/componentes/SeletorIdioma";
 import { NAVEGACAO, type ItemNavegacao } from "./navegacao";
-import { corDoJogo } from "@views/tema";
-import { fmtQuando } from "@util/formatos";
 
 /** A chave de traducao de cada sub-aba de E-Sports, para o "voce esta aqui". */
 const ABAS_ESPORTS: Record<string, string> = {
@@ -61,7 +59,7 @@ function useTituloDaRota(t: TFunction): string {
   if (pathname.startsWith("/esports/")) {
     const aba = pathname.split("/")[3];
     const chave = aba ? ABAS_ESPORTS[aba] : undefined;
-    const sufixo = chave ? ` · ${t(`nav.esportsAbas.${chave}`)}` : "";
+    const sufixo = chave ? ` Â· ${t(`nav.esportsAbas.${chave}`)}` : "";
     return `${t("nav.itens.esports")}${sufixo}`;
   }
   if (pathname.startsWith("/catalogo")) {
@@ -139,42 +137,7 @@ function ItemNav({ item }: { item: ItemNavegacao }) {
   );
 }
 
-/** Ticker de "acontecendo agora" — some no mobile e quando não há nada. */
-function Ticker() {
-  const { t } = useTranslation();
-  const { data } = useDestaquesHome();
-  const itens = data?.ao_vivo.slice(0, 8) ?? [];
-  if (itens.length === 0) return null;
-
-  return (
-    <div
-      className="relative hidden min-w-0 flex-1 overflow-hidden border-x border-outline-variant/25 px-space-md lg:block"
-      style={{
-        maskImage:
-          "linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent)",
-      }}
-    >
-      <div className="ticker-fita inline-flex gap-space-xl whitespace-nowrap font-title-code text-title-code text-on-surface-variant">
-        {[...itens, ...itens].map((c, i) => (
-          <span key={i} className="inline-flex items-center gap-space-xs">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: corDoJogo(c.jogo) }}
-              aria-hidden
-            />
-            <span className="text-on-surface">{c.equipe_a_nome}</span>
-            <span className="text-outline">vs</span>
-            <span className="text-on-surface">{c.equipe_b_nome}</span>
-            <span className="text-outline">
-              {c.ao_vivo ? `· ${t("nav.aoVivo")}` : `· ${fmtQuando(c.inicio_previsto)}`}
-            </span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+/** Ticker de "acontecendo agora" â€” some no mobile e quando nÃ£o hÃ¡ nada. */
 export function BarraSuperior() {
   const { t } = useTranslation();
   const titulo = useTituloDaRota(t);
@@ -182,41 +145,39 @@ export function BarraSuperior() {
   const online = saude.data?.status === "ok";
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center gap-space-base border-b border-outline-variant/30 bg-surface-container-lowest/95 px-space-base backdrop-blur-md md:px-space-lg lg:left-60">
-      {/* Marca e fileira de ícones: só até `lg` (no desktop, o trilho lateral). */}
-      <Link to="/painel" className="flex shrink-0 items-center gap-space-sm lg:hidden">
+    <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center gap-space-base border-b border-outline-variant/30 bg-surface-container-lowest/95 px-space-base backdrop-blur-md md:px-space-lg ">
+      {/* Marca e fileira de Ã­cones: sÃ³ atÃ© `lg` (no desktop, o trilho lateral). */}
+      <Link to="/painel" className="flex shrink-0 items-center gap-space-sm">
         <img src="/logo-icone.png" alt="" className="h-6 w-6 object-contain" />
         <span className="font-title-code text-title-code uppercase tracking-wider text-primary">
           PlayDB
         </span>
       </Link>
 
-      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 md:block lg:hidden" aria-hidden />
+      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 hidden" aria-hidden />
 
-      <nav className="hidden items-center gap-space-xxs md:flex lg:hidden">
+      <nav className="flex min-w-0 items-center gap-space-xxs overflow-hidden">
         {NAVEGACAO.map((item) => (
           <ItemNav key={item.chave} item={item} />
         ))}
-        {/* Landing do app: página estática, fora da SPA — `<a>` de verdade. */}
+        {/* Landing do app: pÃ¡gina estÃ¡tica, fora da SPA â€” `<a>` de verdade. */}
         <a
           href="/mobile.html"
           className="group relative flex h-10 w-10 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface"
         >
           <Icone nome="install_mobile" className="text-[19px]" />
-          <Dica texto={`${t("nav.apkMobile")} ↗`} />
+          <Dica texto={`${t("nav.apkMobile")} â†—`} />
         </a>
       </nav>
 
-      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 md:block lg:hidden" aria-hidden />
+      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 hidden" aria-hidden />
 
       <div className="flex min-w-0 shrink-0 items-center gap-space-sm">
-        <Icone nome="chevron_right" className="hidden text-[18px] text-outline md:block lg:hidden" />
+        <Icone nome="chevron_right" className="hidden text-[18px] text-outline hidden" />
         <span className="truncate font-title-code text-title-code uppercase tracking-wider text-on-surface-variant">
           {titulo}
         </span>
       </div>
-
-      <Ticker />
 
       <div className="ml-auto flex shrink-0 items-center gap-space-sm lg:ml-0">
         <SeletorIdioma compacto />
@@ -228,7 +189,7 @@ export function BarraSuperior() {
           className="group relative hidden h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface sm:flex"
         >
           <Icone nome="menu_book" className="text-[18px]" />
-          <Dica texto={`${t("nav.documentacao")} ↗`} />
+          <Dica texto={`${t("nav.documentacao")} â†—`} />
         </a>
 
         <span
@@ -248,3 +209,12 @@ export function BarraSuperior() {
     </header>
   );
 }
+
+
+
+
+
+
+
+
+

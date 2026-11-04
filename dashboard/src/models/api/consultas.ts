@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Hooks de leitura (TanStack Query).
  *
  * Uma funcao por endpoint, com a chave de cache espelhando os parametros - e
@@ -92,9 +92,9 @@ export function useVisaoGeral() {
 }
 
 /**
- * Acontecendo agora + o confronto em destaque (com previsão), de todos os
+ * Acontecendo agora + o confronto em destaque (com previsÃ£o), de todos os
  * jogos. Alimenta o topo da home. O servidor cacheia 3 min; aqui um
- * `refetchInterval` mantém a home viva sem recarregar.
+ * `refetchInterval` mantÃ©m a home viva sem recarregar.
  */
 export function useDestaquesHome() {
   return useQuery({
@@ -123,7 +123,7 @@ export function useGenerosSteam() {
 }
 
 /** As categorias da Steam (Single-player, Co-op, Conquistas...) presentes no
- * catálogo, com contagem - popula o dropdown de filtro por categoria. */
+ * catÃ¡logo, com contagem - popula o dropdown de filtro por categoria. */
 export function useCategoriasSteam() {
   return useQuery({
     queryKey: ["steam", "categorias"],
@@ -134,8 +134,8 @@ export function useCategoriasSteam() {
 /**
  * Serie do catalogo inteiro somado - o sparkline do KPI de jogadores.
  *
- * Sem `dias`, devolve a série INTEIRA: é assim que a tela descobre quanto
- * histórico existe de verdade, para não oferecer um período maior do que o
+ * Sem `dias`, devolve a sÃ©rie INTEIRA: Ã© assim que a tela descobre quanto
+ * histÃ³rico existe de verdade, para nÃ£o oferecer um perÃ­odo maior do que o
  * que foi coletado.
  */
 export function useSerieTotalSteam(dias?: number) {
@@ -150,8 +150,8 @@ export function useSerieTotalSteam(dias?: number) {
 }
 
 /**
- * Série de jogadores de vários jogos numa chamada só — os mini-gráficos do
- * ranking. Uma requisição por linha seriam dez requisições por um fio de 40px.
+ * SÃ©rie de jogadores de vÃ¡rios jogos numa chamada sÃ³ â€” os mini-grÃ¡ficos do
+ * ranking. Uma requisiÃ§Ã£o por linha seriam dez requisiÃ§Ãµes por um fio de 40px.
  */
 export function useSeriesJogadoresSteam(appIds: number[], dias?: number) {
   const chave = appIds.join(",");
@@ -168,9 +168,9 @@ export function useSeriesJogadoresSteam(appIds: number[], dias?: number) {
 }
 
 /**
- * Top N mais jogados da Steam AGORA. O endpoint já é ao vivo (cache de 90s no
- * servidor); aqui um `staleTime` curto + `refetchInterval` mantêm a home
- * atualizando sozinha sem recarregar a página.
+ * Top N mais jogados da Steam AGORA. O endpoint jÃ¡ Ã© ao vivo (cache de 90s no
+ * servidor); aqui um `staleTime` curto + `refetchInterval` mantÃªm a home
+ * atualizando sozinha sem recarregar a pÃ¡gina.
  */
 export function useMaisJogadosSteam(limite = 100) {
   return useQuery({
@@ -188,22 +188,23 @@ export interface FiltrosOfertasSteam {
   preco_maximo?: number;
   pais?: string;
   moeda?: string;
-  /** Id de tag de gênero (Ação, RPG…). */
+  /** Id de tag de gÃªnero (AÃ§Ã£o, RPGâ€¦). */
   tag?: number;
-  /** Id de tag de característica/tema (Um Jogador, Co-op…). */
+  /** Id de tag de caracterÃ­stica/tema (Um Jogador, Co-opâ€¦). */
   categoria?: number;
-  /** Padrão da API: `nome_asc` (alfabética). */
-  ordenar_por?: "nome_asc" | "desconto_desc" | "preco_asc";
+  perfil?: "todos" | "aaa" | "aa" | "grandes";
+  /** PadrÃ£o da API: `nome_asc` (alfabÃ©tica). */
+  ordenar_por?: "nome_asc" | "desconto_desc" | "preco_asc" | "relevancia_desc";
   limite?: number;
   offset?: number;
 }
 
 /**
- * As tags presentes nas ofertas de agora, com quantas ofertas cada uma tem —
- * popula os dropdowns de gênero e categoria da tela de Ofertas.
+ * As tags presentes nas ofertas de agora, com quantas ofertas cada uma tem â€”
+ * popula os dropdowns de gÃªnero e categoria da tela de Ofertas.
  *
- * Só tag que existe nas ofertas atuais: um dropdown com as 429 tags do
- * dicionário da Steam seria quase todo de becos sem saída.
+ * SÃ³ tag que existe nas ofertas atuais: um dropdown com as 429 tags do
+ * dicionÃ¡rio da Steam seria quase todo de becos sem saÃ­da.
  */
 export function useTagsOfertasSteam() {
   return useQuery({
@@ -214,12 +215,12 @@ export function useTagsOfertasSteam() {
 }
 
 /**
- * Promoções abertas AGORA na própria Steam (Fase 35) - primeiro-partido.
+ * PromoÃ§Ãµes abertas AGORA na prÃ³pria Steam (Fase 35) - primeiro-partido.
  *
  * Paginado no servidor (Fase 35.1): a varredura completa de ofertas
- * (`/search/results/?specials=1`, o mesmo endpoint da própria página
- * `/specials`) fez o catálogo crescer de dezenas pra ~20 mil linhas -
- * grande demais pra buscar tudo de uma vez, ao contrário do catálogo Xbox
+ * (`/search/results/?specials=1`, o mesmo endpoint da prÃ³pria pÃ¡gina
+ * `/specials`) fez o catÃ¡logo crescer de dezenas pra ~20 mil linhas -
+ * grande demais pra buscar tudo de uma vez, ao contrÃ¡rio do catÃ¡logo Xbox
  * (`usePaginacaoLocal`, ~800 jogos).
  */
 export function useOfertasSteam(filtros: FiltrosOfertasSteam = {}) {
@@ -324,7 +325,7 @@ export function usePartida(idPartida: number) {
  * `/health` com o tempo de ida e volta medido aqui.
  *
  * O rodape da barra lateral mostra esse numero. A API nao devolve latencia -
- * nem teria como: o que interessa e o atraso que *este* navegador vê. Por isso
+ * nem teria como: o que interessa e o atraso que *este* navegador vÃª. Por isso
  * o cronometro fica no cliente, em volta do fetch.
  *
  * Reconsulta sozinho a cada 30s porque e um indicador de status: um valor
@@ -395,7 +396,7 @@ export function useAvaliacoesClassificadas(
         app_id: appId ?? undefined,
         apenas_erros: apenasErros,
         modelo,
-        // A tela pagina no client (10/página); traz um lote maior de uma vez.
+        // A tela pagina no client (10/pÃ¡gina); traz um lote maior de uma vez.
         limite: 120,
       }),
     placeholderData: (anterior) => anterior,
@@ -427,20 +428,20 @@ export function useClassificarSentimento(texto: string, modelo?: string) {
 // --- Assistente de dados (Fase 8) ---
 
 /**
- * Confrontos já decididos do calendário, para qualquer jogo cadastrado.
+ * Confrontos jÃ¡ decididos do calendÃ¡rio, para qualquer jogo cadastrado.
  *
- * Existe porque a tela de Partidas lê `dim_partida`, que só tem linha para
+ * Existe porque a tela de Partidas lÃª `dim_partida`, que sÃ³ tem linha para
  * Dota 2: para os outros 13 jogos ela ficava vazia embora o banco tivesse 693
- * confrontos com placar. Este hook é o que enche a tela deles.
+ * confrontos com placar. Este hook Ã© o que enche a tela deles.
  */
 /**
- * Estatística do calendário, para o jogo sem partida detalhada.
+ * EstatÃ­stica do calendÃ¡rio, para o jogo sem partida detalhada.
  *
- * A tela de Partidas lê `dim_partida`, que só existe para Dota 2: os outros
+ * A tela de Partidas lÃª `dim_partida`, que sÃ³ existe para Dota 2: os outros
  * treze esportes abriam tudo zerado tendo confronto e placar no banco.
  */
 /**
- * O vocabulário de estatística do esporte: como ele chama seus personagens e
+ * O vocabulÃ¡rio de estatÃ­stica do esporte: como ele chama seus personagens e
  * o que ele mede. A tela desenha as colunas a partir daqui.
  */
 export function usePerfilEsporte(jogo: string) {
@@ -450,7 +451,7 @@ export function usePerfilEsporte(jogo: string) {
   });
 }
 
-/** A ficha completa de um personagem: quem é, o que faz, como vai por mapa. */
+/** A ficha completa de um personagem: quem Ã©, o que faz, como vai por mapa. */
 export function useDetalhePersonagem(idPersonagem: number) {
   return useQuery({
     queryKey: ["partidas", "personagem", idPersonagem],
@@ -468,7 +469,7 @@ export function useResumoConfrontos(jogo: string) {
 }
 
 /**
- * Próximas partidas do jogo (as que ainda vão acontecer). O coletor roda a
+ * PrÃ³ximas partidas do jogo (as que ainda vÃ£o acontecer). O coletor roda a
  * cada 5 min; aqui `refetchInterval` faz a aba acompanhar sem recarregar.
  */
 export function useAgendaPartidas(jogo: string, limite = 60) {
@@ -498,7 +499,7 @@ export function useConfrontoDetalhe(idExterno: string | null) {
   return useQuery({
     queryKey: ["partidas", "confronto-detalhe", idExterno],
     enabled: idExterno !== null,
-    // Enquanto o modal está aberto, revalida de minuto em minuto — se a
+    // Enquanto o modal estÃ¡ aberto, revalida de minuto em minuto â€” se a
     // partida estiver ao vivo o placar/mapa anda.
     staleTime: 30_000,
     refetchInterval: 60_000,
@@ -518,7 +519,7 @@ export function useStatusAssistente() {
 }
 
 /** Telemetria em tempo real das chamadas ao OpenRouter (rate limit, erro,
- * taxa de sucesso). Reconsulta sozinho a cada 15s - é o que faz o painel de
+ * taxa de sucesso). Reconsulta sozinho a cada 15s - Ã© o que faz o painel de
  * "Status da API" parecer vivo sem a pessoa precisar recarregar a tela. */
 export function useSaudeAssistente() {
   return useQuery({
@@ -701,9 +702,9 @@ export function useDesfavoritarEquipe() {
 
 /** Os modelos oferecidos no seletor do Perfil, por provedor.
  *
- * A lista do OpenRouter é buscada ao vivo pelo backend (400+ modelos que
- * mudam toda semana), então vale cache longo aqui: uma vez por sessão basta,
- * e o backend já segura a dele por uma hora. */
+ * A lista do OpenRouter Ã© buscada ao vivo pelo backend (400+ modelos que
+ * mudam toda semana), entÃ£o vale cache longo aqui: uma vez por sessÃ£o basta,
+ * e o backend jÃ¡ segura a dele por uma hora. */
 export function useModelosIA() {
   return useQuery({
     queryKey: ["assistente", "modelos"],
@@ -761,8 +762,8 @@ export function useLigasConfronto(jogo: string) {
 /**
  * O ranking OFICIAL do esporte, por regiao (vlr.gg em Valorant, Valve em CS).
  *
- * 404 quando o jogo nunca teve snapshot coletado - a tela esconde a seção
- * nesse caso, então `retry: false` e o consumidor checa `data`.
+ * 404 quando o jogo nunca teve snapshot coletado - a tela esconde a seÃ§Ã£o
+ * nesse caso, entÃ£o `retry: false` e o consumidor checa `data`.
  */
 export function useRankingOficial(jogo: string) {
   return useQuery({
@@ -830,9 +831,9 @@ export function useAgendaConfronto(jogo: string, apenasComPrevisao: boolean) {
 // --- Busca no catalogo da Steam e coleta sob demanda (Fase 11) ---
 
 /**
- * Busca no catalogo COMPLETO da Steam, nao só no que já foi coletado.
+ * Busca no catalogo COMPLETO da Steam, nao sÃ³ no que jÃ¡ foi coletado.
  *
- * Debounce fica na tela: aqui o `enabled` só evita disparar com termo curto,
+ * Debounce fica na tela: aqui o `enabled` sÃ³ evita disparar com termo curto,
  * que a API rejeitaria de todo jeito.
  */
 export function useBuscaCatalogo(termo: string) {
@@ -865,7 +866,7 @@ export function useColetarJogo() {
   });
 }
 
-// --- Catalogo Xbox (Fase 26) — vitrine de loja ---
+// --- Catalogo Xbox (Fase 26) â€” vitrine de loja ---
 //
 // Sem `refetchInterval`: o coletor roda de 6 em 6 horas e a lista nao muda
 // entre uma coleta e outra. `placeholderData` segura a lista atual enquanto
@@ -903,7 +904,7 @@ export function useJogoXbox(productId?: string) {
   });
 }
 
-/** Busca ao vivo na Microsoft Store — o que fecha o buraco de um jogo à
+/** Busca ao vivo na Microsoft Store â€” o que fecha o buraco de um jogo Ã 
  * venda mas fora do Game Pass e da semente fixa (ex.: um jogo que saiu do
  * Game Pass). Mesmo desenho do `useBuscaCatalogo` da Steam. */
 export function useBuscaCatalogoXbox(termo: string) {
@@ -931,10 +932,10 @@ export function useColetarJogoXbox() {
   });
 }
 
-/** O resumo por IA da versão Steam do mesmo jogo, se já estiver pronto — a
- * Xbox Store não publica texto de avaliação. 404 (`isError`) quando ainda
- * não há cruzamento pronto; o botão "buscar na Steam" (`useBuscarResumoSteamXbox`
- * abaixo) é quem resolve isso na hora. */
+/** O resumo por IA da versÃ£o Steam do mesmo jogo, se jÃ¡ estiver pronto â€” a
+ * Xbox Store nÃ£o publica texto de avaliaÃ§Ã£o. 404 (`isError`) quando ainda
+ * nÃ£o hÃ¡ cruzamento pronto; o botÃ£o "buscar na Steam" (`useBuscarResumoSteamXbox`
+ * abaixo) Ã© quem resolve isso na hora. */
 export function useResumoSteamXbox(productId?: string) {
   return useQuery({
     queryKey: ["xbox", "resumo-steam", productId],
@@ -946,7 +947,7 @@ export function useResumoSteamXbox(productId?: string) {
 
 /** Busca ao vivo na Steam pelo equivalente deste jogo e gera o resumo por IA
  * na hora (busca + coleta + resumo, encadeados) - o caminho pesado, alguns
- * segundos, só quando o `useResumoSteamXbox` acima não achou nada pronto. */
+ * segundos, sÃ³ quando o `useResumoSteamXbox` acima nÃ£o achou nada pronto. */
 export function useBuscarResumoSteamXbox() {
   const cliente = useQueryClient();
 
@@ -962,11 +963,11 @@ export function useBuscarResumoSteamXbox() {
 // --- Painel admin (Fase 30, login por Firebase desde a Fase 35) ---
 //
 // Mesma conta do resto do site: todo hook manda o ID token do Firebase
-// (`cabecalhoAuthUsuario`) e só habilita a consulta quando alguém está
-// logado. O backend decide se essa conta tem acesso (403 se não tiver).
+// (`cabecalhoAuthUsuario`) e sÃ³ habilita a consulta quando alguÃ©m estÃ¡
+// logado. O backend decide se essa conta tem acesso (403 se nÃ£o tiver).
 
-/** Se mostra o link do painel na barra lateral — não decide se deixa entrar
- * (isso é o backend, em toda rota `/api/admin/*`), só se oferece o caminho. */
+/** Se mostra o link do painel na barra lateral â€” nÃ£o decide se deixa entrar
+ * (isso Ã© o backend, em toda rota `/api/admin/*`), sÃ³ se oferece o caminho. */
 export function useSouAdmin() {
   const { usuario } = useUsuario();
   return useQuery({
@@ -990,8 +991,8 @@ export function useVisaoGeralAdmin() {
   });
 }
 
-/** CPU/RAM/disco — reconsulta a cada 10s pra parecer um painel de monitoramento
- * de verdade, não uma foto parada. */
+/** CPU/RAM/disco â€” reconsulta a cada 10s pra parecer um painel de monitoramento
+ * de verdade, nÃ£o uma foto parada. */
 export function useSistemaAdmin() {
   const { usuario } = useUsuario();
   return useQuery({
@@ -1032,12 +1033,12 @@ export function useCatalogoSteamAdmin() {
   });
 }
 
-/** Frescor por fonte de coleta + latência do banco medida na hora.
+/** Frescor por fonte de coleta + latÃªncia do banco medida na hora.
  *
- * Reconsulta a cada 30s: é o painel que responde "algum serviço parou?", e
- * 30s é a cadência em que uma fonte pode realmente mudar de estado — as
- * tarefas mais rápidas do agendador rodam a cada 5 min. Consultar mais
- * rápido não traria informação nova, só carga. */
+ * Reconsulta a cada 30s: Ã© o painel que responde "algum serviÃ§o parou?", e
+ * 30s Ã© a cadÃªncia em que uma fonte pode realmente mudar de estado â€” as
+ * tarefas mais rÃ¡pidas do agendador rodam a cada 5 min. Consultar mais
+ * rÃ¡pido nÃ£o traria informaÃ§Ã£o nova, sÃ³ carga. */
 export function useServicosAdmin() {
   const { usuario } = useUsuario();
   return useQuery({
@@ -1050,8 +1051,8 @@ export function useServicosAdmin() {
   });
 }
 
-/** Eventos recentes do sistema — derivados de dado real (ver o router).
- * Mesma cadência do painel de serviços, pelas mesmas razões. */
+/** Eventos recentes do sistema â€” derivados de dado real (ver o router).
+ * Mesma cadÃªncia do painel de serviÃ§os, pelas mesmas razÃµes. */
 export function useAtividadeAdmin() {
   const { usuario } = useUsuario();
   return useQuery({
@@ -1064,8 +1065,8 @@ export function useAtividadeAdmin() {
   });
 }
 
-/** Quantas contas existem + nome/data de criação de cada uma — nada além
- * disso, pra não expor e-mail ou outro dado pessoal no painel (LGPD). */
+/** Quantas contas existem + nome/data de criaÃ§Ã£o de cada uma â€” nada alÃ©m
+ * disso, pra nÃ£o expor e-mail ou outro dado pessoal no painel (LGPD). */
 export function useContasAdmin() {
   const { usuario } = useUsuario();
   return useQuery({
@@ -1076,3 +1077,4 @@ export function useContasAdmin() {
     retry: false,
   });
 }
+

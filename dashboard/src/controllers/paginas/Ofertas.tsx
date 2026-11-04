@@ -1,14 +1,14 @@
-/**
- * Ofertas — promoções ABERTAS agora na própria Steam (Fase 35).
+﻿/**
+ * Ofertas â€” promoÃ§Ãµes ABERTAS agora na prÃ³pria Steam (Fase 35).
  *
- * Primeiro-partido: preço/desconto vêm do nosso próprio `steam_promocoes`,
- * nunca de uma chamada ao vivo à Steam nem de uma heurística de "fração do
- * catálogo em desconto" apresentada como evento oficial — a Steam não expõe
- * calendário de sales, então esta tela não inventa um. O que ela mostra é
- * sempre uma transição real de desconto observada num jogo específico.
+ * Primeiro-partido: preÃ§o/desconto vÃªm do nosso prÃ³prio `steam_promocoes`,
+ * nunca de uma chamada ao vivo Ã  Steam nem de uma heurÃ­stica de "fraÃ§Ã£o do
+ * catÃ¡logo em desconto" apresentada como evento oficial â€” a Steam nÃ£o expÃµe
+ * calendÃ¡rio de sales, entÃ£o esta tela nÃ£o inventa um. O que ela mostra Ã©
+ * sempre uma transiÃ§Ã£o real de desconto observada num jogo especÃ­fico.
  *
- * Layout inspirado numa referência trazida pelo usuário — paleta e tokens
- * seguem os do próprio projeto, não os da referência.
+ * Layout inspirado numa referÃªncia trazida pelo usuÃ¡rio â€” paleta e tokens
+ * seguem os do prÃ³prio projeto, nÃ£o os da referÃªncia.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -57,6 +57,7 @@ export function OfertasPagina() {
   const [precoMaximoAplicado, setPrecoMaximoAplicado] = useState<number | undefined>(undefined);
   const [genero, setGenero] = useState("");
   const [categoria, setCategoria] = useState("");
+  const [perfil, setPerfil] = useState<FiltrosOfertasSteam["perfil"]>("todos");
   const [ordenarPor, setOrdenarPor] =
     useState<FiltrosOfertasSteam["ordenar_por"]>("nome_asc");
   const [pagina, setPagina] = useState(1);
@@ -67,8 +68,8 @@ export function OfertasPagina() {
   const favoritar = useFavoritarJogo();
   const desfavoritar = useDesfavoritarJogo();
 
-  // Mesmo debounce do catálogo Xbox - 20 mil ofertas não aguentam uma
-  // requisição por tecla digitada.
+  // Mesmo debounce do catÃ¡logo Xbox - 20 mil ofertas nÃ£o aguentam uma
+  // requisiÃ§Ã£o por tecla digitada.
   useEffect(() => {
     const relogio = setTimeout(() => setTermoBuscado(busca.trim()), 450);
     return () => clearTimeout(relogio);
@@ -82,12 +83,12 @@ export function OfertasPagina() {
     return () => clearTimeout(relogio);
   }, [precoMaximo]);
 
-  // A varredura completa (Fase 35.1) fez o catálogo crescer de dezenas pra
-  // ~20 mil ofertas - paginado no SERVIDOR, ao contrário do catálogo Xbox
+  // A varredura completa (Fase 35.1) fez o catÃ¡logo crescer de dezenas pra
+  // ~20 mil ofertas - paginado no SERVIDOR, ao contrÃ¡rio do catÃ¡logo Xbox
   // (~800 jogos, `usePaginacaoLocal` busca tudo de uma vez).
   useEffect(() => {
     setPagina(1);
-  }, [termoBuscado, descontoMinimo, precoMaximoAplicado, genero, categoria, ordenarPor, porPagina]);
+  }, [termoBuscado, descontoMinimo, precoMaximoAplicado, genero, categoria, perfil, ordenarPor, porPagina]);
 
   const ofertas = useOfertasSteam({
     busca: termoBuscado || undefined,
@@ -95,13 +96,14 @@ export function OfertasPagina() {
     preco_maximo: precoMaximoAplicado,
     tag: genero ? Number(genero) : undefined,
     categoria: categoria ? Number(categoria) : undefined,
+    perfil,
     ordenar_por: ordenarPor,
     limite: porPagina,
     offset: (pagina - 1) * porPagina,
   });
 
-  // As tags que existem nas ofertas de agora, já com a contagem - separadas
-  // em gênero (Ação, RPG…) e categoria (Um Jogador, Co-op…) pelo backend.
+  // As tags que existem nas ofertas de agora, jÃ¡ com a contagem - separadas
+  // em gÃªnero (AÃ§Ã£o, RPGâ€¦) e categoria (Um Jogador, Co-opâ€¦) pelo backend.
   const tags = useTagsOfertasSteam();
   const opcoesGenero = (tags.data ?? [])
     .filter((tag) => tag.genero)
@@ -119,6 +121,7 @@ export function OfertasPagina() {
     setPrecoMaximo("");
     setGenero("");
     setCategoria("");
+    setPerfil("todos");
     setMostrarMais(false);
     setOrdenarPor("nome_asc");
   }
@@ -143,8 +146,8 @@ export function OfertasPagina() {
   return (
     <div className="space-y-space-xl">
       <BannerDestaque imagens={imagensHero}>
-        <div className="flex flex-wrap items-start justify-between gap-space-lg">
-          <div className="flex max-w-xl flex-col gap-space-sm">
+        <div className="flex w-full flex-col items-stretch gap-space-md md:flex-row md:items-start md:justify-between md:gap-space-lg">
+          <div className="flex w-full max-w-xl flex-col gap-space-sm">
             <span className="flex items-center gap-space-xxs font-label-caps text-label-caps uppercase tracking-widest text-primary">
               <Icone nome="local_fire_department" className="text-[15px]" />
               {t("ofertas.hero.eyebrow")}
@@ -169,7 +172,7 @@ export function OfertasPagina() {
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-space-sm">
+          <div className="grid w-full grid-cols-1 gap-space-xs sm:grid-cols-3 md:flex md:w-auto md:flex-wrap md:gap-space-sm">
             <ChipHero icone="schedule" titulo={t("ofertas.hero.chip1Titulo")} sub={t("ofertas.hero.chip1Sub")} />
             <ChipHero icone="savings" titulo={t("ofertas.hero.chip2Titulo")} sub={t("ofertas.hero.chip2Sub")} />
             <ChipHero icone="storefront" titulo={t("ofertas.hero.chip3Titulo")} sub={t("ofertas.hero.chip3Sub")} />
@@ -195,9 +198,21 @@ export function OfertasPagina() {
             />
           </div>
 
-          {/* Mesmo `SeletorFiltro` do Catálogo - a lista é grande demais
-              para virar fileira de pílulas, e um `<select>` nativo abriria
+          {/* Mesmo `SeletorFiltro` do CatÃ¡logo - a lista Ã© grande demais
+              para virar fileira de pÃ­lulas, e um `<select>` nativo abriria
               um painel branco do sistema no meio do tema escuro. */}
+          <SeletorFiltro
+            rotulo={t("ofertas.perfil")}
+            valor={perfil ?? "todos"}
+            aoEscolher={(valor) => setPerfil(valor as FiltrosOfertasSteam["perfil"])}
+            rotuloTudo={t("ofertas.todosPerfis")}
+            opcoes={[
+              { valor: "grandes", rotulo: t("ofertas.grandesTitulos") },
+              { valor: "aaa", rotulo: "AAA" },
+              { valor: "aa", rotulo: "AA" },
+            ]}
+          />
+
           <SeletorFiltro
             rotulo={t("ofertas.genero")}
             valor={genero}
@@ -252,6 +267,7 @@ export function OfertasPagina() {
                 <option value="nome_asc">{t("ofertas.ordemAlfabetica")}</option>
                 <option value="desconto_desc">{t("ofertas.maiorDesconto")}</option>
                 <option value="preco_asc">{t("ofertas.menorPreco")}</option>
+                <option value="relevancia_desc">{t("ofertas.maisRelevantes")}</option>
               </select>
               <Icone
                 nome="expand_more"
@@ -358,7 +374,7 @@ export function OfertasPagina() {
 
 function ChipHero({ icone, titulo, sub }: { icone: string; titulo: string; sub: string }) {
   return (
-    <div className="flex w-64 items-center gap-space-sm rounded-xl bg-surface-container-lowest/85 p-space-sm ring-1 ring-outline-variant/25 backdrop-blur-sm">
+    <div className="flex min-w-0 w-full items-center gap-space-sm rounded-xl sm:w-64 bg-surface-container-lowest/85 p-space-sm ring-1 ring-outline-variant/25 backdrop-blur-sm">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container/20 text-primary">
         <Icone nome={icone} className="text-[18px]" />
       </span>
@@ -438,7 +454,7 @@ function CartaoOferta({
             </span>
           </div>
           <span className="shrink-0 rounded border border-outline-variant/40 px-space-sm py-space-xxs font-title-code text-title-code uppercase tracking-wide text-primary">
-            {t("ofertas.verJogo")} →
+            {t("ofertas.verJogo")} <Icone nome="arrow_forward" className="text-[14px]" />
           </span>
         </div>
       </div>
@@ -505,8 +521,14 @@ function LinhaOferta({
       </span>
 
       <span className="hidden shrink-0 items-center gap-space-xxs rounded border border-outline-variant/40 px-space-sm py-space-xxs font-title-code text-title-code uppercase tracking-wide text-primary md:inline-flex">
-        {t("ofertas.verJogo")} →
+        {t("ofertas.verJogo")} <Icone nome="arrow_forward" className="text-[14px]" />
       </span>
     </article>
   );
 }
+
+
+
+
+
+

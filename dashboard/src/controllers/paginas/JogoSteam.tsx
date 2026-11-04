@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Detalhe de um jogo da Steam: atributos + a serie temporal coletada.
  *
  * Porte da tela "Detalhe do Jogo" do Stitch: cabecalho com capa e chips,
@@ -66,6 +66,7 @@ export function JogoSteamPagina() {
   const { t } = useTranslation();
   const { appId } = useParams();
   const [periodo, setPeriodo] = useState<number | null>(null);
+  const [mostrarHistoricoCompleto, setMostrarHistoricoCompleto] = useState(false);
 
   const detalhe = useJogoSteam(Number(appId));
   const favoritosJogos = useFavoritosJogos();
@@ -212,17 +213,17 @@ export function JogoSteamPagina() {
 
                     <p className="mt-space-xs font-title-code text-title-code uppercase text-outline">
                       {t("jogoSteam.dev")} <span className="text-on-surface-variant">{jogo.desenvolvedora ?? "—"}</span>{" "}
-                      · {t("jogoSteam.pub")}{" "}
+                      Â· {t("jogoSteam.pub")}{" "}
                       <span className="text-on-surface-variant">{jogo.publicadora ?? "—"}</span>
                       {jogo.data_lancamento && (
                         <>
-                          {" "}· {t("jogoSteam.lancamento")}{" "}
+                          {" "}Â· {t("jogoSteam.lancamento")}{" "}
                           <span className="text-on-surface-variant">
                             {fmtData(jogo.data_lancamento)}
                           </span>
                         </>
                       )}
-                      {" "}· {t("jogoSteam.appid")}{" "}
+                      {" "}Â· {t("jogoSteam.appid")}{" "}
                       <span className="text-on-surface-variant">{jogo.app_id}</span>
                     </p>
 
@@ -393,6 +394,11 @@ export function JogoSteamPagina() {
                 </div>
               }
             >
+              <div className="mb-space-sm flex justify-end">
+                <Botao icone="table_rows" aoClicar={() => setMostrarHistoricoCompleto((valor) => !valor)}>
+                  {mostrarHistoricoCompleto ? "Resumo" : "Histórico completo"}
+                </Botao>
+              </div>
               {dados.serie.length < 2 && (
                 <p className="rounded bg-surface-container px-space-base py-space-md font-body-md text-body-md text-on-surface-variant">
                   {dados.serie.length === 0
@@ -478,6 +484,11 @@ export function JogoSteamPagina() {
                 </Botao>
               }
             >
+              <div className="mb-space-sm flex justify-end">
+                <Botao icone="table_rows" aoClicar={() => setMostrarHistoricoCompleto((valor) => !valor)}>
+                  {mostrarHistoricoCompleto ? "Resumo" : "Histórico completo"}
+                </Botao>
+              </div>
               {dados.serie.length === 0 ? (
                 <p className="rounded bg-surface-container px-space-base py-space-md font-body-md text-body-md text-on-surface-variant">
                   {t("jogoSteam.tabela.nadaColetado")}
@@ -499,7 +510,7 @@ export function JogoSteamPagina() {
                     </thead>
 
                     <tbody className="font-body-md text-body-sm">
-                      {[...dados.serie].reverse().map((ponto, indice) => (
+                      {[...(mostrarHistoricoCompleto ? dados.serie : resumirSerie(dados.serie))].reverse().map((ponto, indice) => (
                         <tr
                           key={ponto.janela_coleta}
                           className={`transition-colors hover:bg-surface-container-high/60 ${
@@ -545,10 +556,10 @@ export function JogoSteamPagina() {
 }
 
 // ---------------------------------------------------------------------------
-// Ficha do jogo (Fase 16) — metadados que quase não mudam
+// Ficha do jogo (Fase 16) — metadados que quase nÃ£o mudam
 // ---------------------------------------------------------------------------
 
-/** Nome curto e amigável dos órgãos de classificação. */
+/** Nome curto e amigÃ¡vel dos Ã³rgÃ£os de classificaÃ§Ã£o. */
 const ORGAOS: Record<string, string> = {
   esrb: "ESRB",
   pegi: "PEGI",
@@ -559,7 +570,7 @@ const ORGAOS: Record<string, string> = {
   kgrb: "GRAC",
 };
 
-/** Recursos que descrevem COMO se joga — vão em destaque, com ícone. */
+/** Recursos que descrevem COMO se joga — vÃ£o em destaque, com Ã­cone. */
 const ICONE_MODO: Record<string, string> = {
   "Single-player": "person",
   "Multi-player": "groups",
@@ -574,7 +585,7 @@ const ICONE_MODO: Record<string, string> = {
   "MMO": "public",
 };
 
-/** Ícone dos outros recursos conhecidos. O que não estiver aqui vira chip liso. */
+/** Ãcone dos outros recursos conhecidos. O que nÃ£o estiver aqui vira chip liso. */
 const ICONE_RECURSO: Record<string, string> = {
   "Steam Achievements": "trophy",
   "Steam Trading Cards": "style",
@@ -706,14 +717,14 @@ function FichaDoJogo({ ficha, nome }: { ficha: FichaJogoSteam; nome: string }) {
               {orgaos
                 .slice(0, 3)
                 .map(([o, n]) => `${ORGAOS[o] ?? o.toUpperCase()} ${n.toUpperCase()}`)
-                .join(" · ")}
+                .join(" Â· ")}
             </div>
           )}
         </TileFicha>
 
         <TileFicha icone="devices" rotulo={t("jogoSteam.ficha.plataformas")} acento="primary">
           <div className="font-headline-sm text-headline-sm text-on-surface">
-            {plataformas.length > 0 ? plataformas.join(" · ") : "—"}
+            {plataformas.length > 0 ? plataformas.join(" Â· ") : "—"}
           </div>
           {ficha.suporte_controle && (
             <div className="mt-space-xxs font-title-code text-title-code text-outline">
@@ -760,12 +771,12 @@ function FichaDoJogo({ ficha, nome }: { ficha: FichaJogoSteam; nome: string }) {
         </TileFicha>
       </div>
 
-      {/* ---------- descritores de conteúdo ---------- */}
+      {/* ---------- descritores de conteÃºdo ---------- */}
       {ficha.descritores_conteudo.length > 0 && (
         <div className="flex flex-wrap items-center gap-space-xs rounded-lg border border-error/25 bg-error/5 px-space-base py-space-sm">
           <Icone nome="warning" className="text-[16px] text-error" />
           <span className="font-title-code text-title-code uppercase tracking-wide text-error/90">
-            {ficha.descritores_conteudo.join(" · ")}
+            {ficha.descritores_conteudo.join(" Â· ")}
           </span>
         </div>
       )}
@@ -849,7 +860,7 @@ function FichaDoJogo({ ficha, nome }: { ficha: FichaJogoSteam; nome: string }) {
               {(ficha.dlc_ids.length > 0 || ficha.site_oficial) && (
                 <div className="mt-space-xxs font-title-code text-title-code text-outline">
                   {ficha.dlc_ids.length > 0 && t("jogoSteam.ficha.dlc", { contagem: ficha.dlc_ids.length })}
-                  {ficha.dlc_ids.length > 0 && ficha.site_oficial && " · "}
+                  {ficha.dlc_ids.length > 0 && ficha.site_oficial && " Â· "}
                   {ficha.site_oficial && (
                     <a
                       href={ficha.site_oficial}
@@ -905,12 +916,12 @@ function FichaDoJogo({ ficha, nome }: { ficha: FichaJogoSteam; nome: string }) {
         </div>
       )}
 
-      {/* Idiomas e requisitos saíram daqui: viraram painel próprio, logo
+      {/* Idiomas e requisitos saÃ­ram daqui: viraram painel prÃ³prio, logo
           abaixo do "Quanto tempo leva" (ver `RequisitosEIdiomas`). Recolhidos
-          num `<details>`, eram a informação que mais dava trabalho de achar. */}
+          num `<details>`, eram a informaÃ§Ã£o que mais dava trabalho de achar. */}
 
       <p className="font-body-sm text-body-sm text-outline">
-        <strong>{nome}</strong> · Steam Store API + SteamSpy
+        <strong>{nome}</strong> Â· Steam Store API + SteamSpy
         {ficha.coletado_ficha_em &&
           t("jogoSteam.ficha.atualizada", { tempo: fmtRelativo(ficha.coletado_ficha_em) })}
       </p>
@@ -919,7 +930,7 @@ function FichaDoJogo({ ficha, nome }: { ficha: FichaJogoSteam; nome: string }) {
 }
 
 // ---------------------------------------------------------------------------
-// Últimas atualizações (ISteamNews)
+// Ãšltimas atualizaÃ§Ãµes (ISteamNews)
 // ---------------------------------------------------------------------------
 
 function CartaoNoticia({ noticia, destaque }: { noticia: NoticiaSteam; destaque: boolean }) {
@@ -1200,7 +1211,7 @@ function OndeComprar({
             <strong className="text-tertiary-container">
               {moedaBr(menor.preco, menor.moeda)}
             </strong>
-            {menor.loja ? ` · ${menor.loja}` : ""}
+            {menor.loja ? ` Â· ${menor.loja}` : ""}
           </span>
         )
       }
@@ -1279,7 +1290,7 @@ function OndeComprar({
                 <td className="px-space-md py-space-sm text-right">
                   {o.desconto ? (
                     <span className="rounded bg-tertiary-container/15 px-space-xs py-space-xxs font-title-code text-title-code text-tertiary-container">
-                      −{o.desconto}%
+                      -{o.desconto}%
                     </span>
                   ) : (
                     <span className="text-outline">—</span>
@@ -1315,8 +1326,8 @@ function OndeComprar({
 // ---------------------------------------------------------------------------
 
 /**
- * Diferente do "Tempo de jogo médio" da ficha (SteamSpy: quanto os donos
- * jogaram de fato, em média, incluindo quem só passou por perto), isto é
+ * Diferente do "Tempo de jogo mÃ©dio" da ficha (SteamSpy: quanto os donos
+ * jogaram de fato, em mÃ©dia, incluindo quem sÃ³ passou por perto), isto Ã©
  * quanto uma pessoa leva pra ZERAR — estimativa da comunidade do
  * HowLongToBeat, curada por quem terminou o jogo.
  */
@@ -1411,16 +1422,16 @@ function TempoParaZerar({ ficha, nomeSteam }: { ficha: FichaJogoSteam; nomeSteam
 // ---------------------------------------------------------------------------
 
 /**
- * Requisitos de sistema e idiomas, abertos por padrão.
+ * Requisitos de sistema e idiomas, abertos por padrÃ£o.
  *
- * Antes viviam recolhidos num `<details>` no fim da ficha - a informação que
- * mais dá trabalho achar ("roda na minha máquina?" e "tem português?") era
- * justamente a que exigia dois cliques e uma rolagem até o rodapé.
+ * Antes viviam recolhidos num `<details>` no fim da ficha - a informaÃ§Ã£o que
+ * mais dÃ¡ trabalho achar ("roda na minha mÃ¡quina?" e "tem portuguÃªs?") era
+ * justamente a que exigia dois cliques e uma rolagem atÃ© o rodapÃ©.
  *
- * Mínimo e recomendado ficam em abas em vez de um bloco só: são a mesma lista
+ * MÃ­nimo e recomendado ficam em abas em vez de um bloco sÃ³: sÃ£o a mesma lista
  * de campos com valores diferentes, e lado a lado viram uma parede de texto
- * onde ninguém acha a diferença. A aba de recomendado só existe quando o jogo
- * publica - a Steam entrega só o mínimo em vários (9 dos nossos 25).
+ * onde ninguÃ©m acha a diferenÃ§a. A aba de recomendado sÃ³ existe quando o jogo
+ * publica - a Steam entrega sÃ³ o mÃ­nimo em vÃ¡rios (9 dos nossos 25).
  */
 function RequisitosEIdiomas({ ficha }: { ficha: FichaJogoSteam }) {
   const { t } = useTranslation();
@@ -1481,12 +1492,12 @@ function RequisitosEIdiomas({ ficha }: { ficha: FichaJogoSteam }) {
               )}
             </div>
 
-            {/* Um cartão por campo, em grade - não uma linha larga por campo.
-                Em linha, "12 GB RAM" ficava sozinho num vão de 700px e o olho
-                tinha que atravessar a tela do rótulo até o valor; em cartão,
-                rótulo e valor ficam a dois centímetros um do outro e a leitura
-                vira vertical. A Steam manda um `<li>` por campo, então cada
-                linha do texto já é um cartão. */}
+            {/* Um cartÃ£o por campo, em grade - nÃ£o uma linha larga por campo.
+                Em linha, "12 GB RAM" ficava sozinho num vÃ£o de 700px e o olho
+                tinha que atravessar a tela do rÃ³tulo atÃ© o valor; em cartÃ£o,
+                rÃ³tulo e valor ficam a dois centÃ­metros um do outro e a leitura
+                vira vertical. A Steam manda um `<li>` por campo, entÃ£o cada
+                linha do texto jÃ¡ Ã© um cartÃ£o. */}
             <dl className="grid grid-cols-1 gap-space-sm sm:grid-cols-2">
               {(requisitos ?? "")
                 .split("\n")
@@ -1498,8 +1509,8 @@ function RequisitosEIdiomas({ ficha }: { ficha: FichaJogoSteam }) {
                     valor: temRotulo ? linha.slice(corte + 1).trim() : linha.trim(),
                   };
                 })
-                // Campo sem valor ("Additional Notes:" vazio) viraria um cartão
-                // em branco - a Steam manda vários assim.
+                // Campo sem valor ("Additional Notes:" vazio) viraria um cartÃ£o
+                // em branco - a Steam manda vÃ¡rios assim.
                 .filter((campo) => campo.valor)
                 .map((campo, i) => (
                   <div
@@ -1586,7 +1597,7 @@ function exportarCsv(dados: DetalheJogoSteam): void {
   ];
 
   // BOM + ponto e virgula: e o que o Excel em pt-BR abre sem pedir importacao.
-  const blob = new Blob(["﻿" + linhas.join("\r\n")], {
+  const blob = new Blob(["ï»¿" + linhas.join("\r\n")], {
     type: "text/csv;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -1596,3 +1607,23 @@ function exportarCsv(dados: DetalheJogoSteam): void {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+function resumirSerie(serie: PontoSerie[]): PontoSerie[] {
+  if (serie.length <= 2) return serie;
+  const resultado: PontoSerie[] = [];
+  for (const ponto of serie) {
+    const anterior = resultado[resultado.length - 1];
+    const mudou = !anterior || ponto.preco_no_momento !== anterior.preco_no_momento || ponto.desconto_percentual !== anterior.desconto_percentual;
+    if (mudou) {
+      resultado.push(ponto);
+    }
+  }
+  return resultado;
+}
+
+
+
+
+
+
+
