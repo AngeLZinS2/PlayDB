@@ -167,6 +167,10 @@ class Settings(BaseSettings):
     #: coleta cairia na mesma janela e viraria um UPDATE da primeira. O
     #: intervalo acompanha o grao do fato; mudar um sem o outro so gasta rede.
     agendador_steam_minutos: int = Field(default=60, ge=5)
+    # Rodadas pequenas com rodizio: o catalogo pode ter milhares de fichas.
+    agendador_steam_apps_por_rodada: int = Field(default=30, ge=1, le=200)
+    agendador_steam_precos_apps_por_rodada: int = Field(default=20, ge=1, le=100)
+    agendador_steam_orcamento_segundos: int = Field(default=120, ge=10, le=600)
 
     #: Intervalo da tarefa `steam_catalogo` (indice do catalogo completo +
     #: sync incremental de preco), em minutos. Fica mais curto que o resto
@@ -407,6 +411,18 @@ class Settings(BaseSettings):
     #: raramente ainda - o intervalo existe pra um agente novo aparecer sozinho,
     #: nao pra acompanhar variacao. E uma chamada por rodada.
     agendador_agentes_minutos: int = Field(default=10080, ge=60)
+
+    #: Intervalo entre execucoes da purga automatica de arquivos raw antigos,
+    #: em minutos. Padrao: 1440 (uma vez por dia). A purga e leve (so apaga
+    #: arquivos mais velhos que `purga_raw_manter_dias`) e pode rodar com
+    #: frequencia sem custo adicional.
+    agendador_purga_raw_minutos: int = Field(default=1440, ge=60)
+
+    #: Quantos dias de arquivos raw manter em disco. Arquivos mais antigos sao
+    #: apagados na purga diaria. O dado historico ja esta no PostgreSQL; o raw
+    #: serve apenas de fallback para reprocessamento recente. 7 dias e o
+    #: suficiente para cobrir qualquer janela de debug sem deixar o disco encher.
+    purga_raw_manter_dias: int = Field(default=7, ge=1)
 
     # --- PandaScore (agenda + resultados de esports via API) ---
     pandascore_base_url: str = "https://api.pandascore.co"

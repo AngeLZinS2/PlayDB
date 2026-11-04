@@ -1,4 +1,4 @@
-"""Armazenamento dos payloads brutos.
+﻿"""Armazenamento dos payloads brutos.
 
 Regra de design do projeto: o JSON recebido de qualquer API e gravado ANTES
 de ser normalizado. Assim, quando o ETL muda, da para reprocessar tudo sem
@@ -10,6 +10,16 @@ Layout em disco:
 
 O conteudo do arquivo tem envelope proprio (fonte, endpoint, identificador,
 coletado_em, payload) para ser auto-descritivo na releitura.
+
+Deduplicacao por hash (2026-10): antes de gravar um arquivo novo, o hash
+SHA-256 do envelope e comparado ao do arquivo mais recente daquele
+(fonte, endpoint, identificador). Se forem iguais, nenhum arquivo novo e
+criado e nenhuma linha nova entra no manifesto - evita acumular dezenas de
+GB de JSON identico a cada rodada do agendador.
+
+JSON compacto: os envelopes sao gravados sem indentacao
+(`separators=(',', ':')` em vez de `indent=2`), reduzindo o tamanho em
+aprox. 60-70% em relacao ao formato anterior.
 """
 
 from __future__ import annotations
@@ -52,6 +62,10 @@ class RawStorage:
     def __init__(self, base_dir: Path, registrar_no_banco: bool = True) -> None:
         self.base_dir = Path(base_dir)
         self.registrar_no_banco = registrar_no_banco
+        # Cache de hash da ultima coleta gravada: (fonte, endpoint, id) -> sha256
+        # Vive so na memoria do processo - se o agendador reiniciar, na pior das
+        # hipoteses um arquivo duplicado e criado antes do cache se reaquecer.
+        self._cache_hash: dict[tuple[str, str, str], str] = {}
 
     # -- escrita ------------------------------------------------------------
 
@@ -67,10 +81,37 @@ class RawStorage:
             / nome
         )
 
-    def salvar(self, registro: RawRecord) -> Path:
-        caminho = self.caminho_para(registro)
-        caminho.parent.mkdir(parents=True, exist_ok=True)
+    def _ultimo_arquivo(self, registro: RawRecord) -> Path | None:
+        """Retorna o arquivo mais recente deste (fonte, endpoint, identificador)."""
+        raiz = (
+            self.base_dir
+            / _sanitizar(registro.fonte)
+            / _sanitizar(registro.endpoint)
+        )
+        if not raiz.exists():
+            return None
+        padrao = f"{_sanitizar(registro.identificador)}__*.json"
+        candidatos = sorted(raiz.rglob(padrao))
+        return candidatos[-1] if candidatos else None
+    @staticmethod
+    def _hash_conteudo(envelope: dict[str, object]) -> str:
+        """Hash do conteudo observado, sem o timestamp da coleta."""
+        comparavel = {
+            "fonte": envelope["fonte"],
+            "endpoint": envelope["endpoint"],
+            "identificador": envelope["identificador"],
+            "payload": envelope["payload"],
+        }
+        conteudo = json.dumps(comparavel, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(conteudo.encode("utf-8")).hexdigest()
 
+    def salvar(self, registro: RawRecord) -> tuple[Path, bool]:
+        """Grava o payload em disco com deduplicacao por hash.
+
+        Retorna ``(caminho, gravado)`` onde ``gravado=False`` indica que o
+        conteudo era identico ao da coleta anterior e nenhum arquivo novo
+        foi criado.
+        """
         envelope = {
             "fonte": registro.fonte,
             "endpoint": registro.endpoint,
@@ -78,17 +119,57 @@ class RawStorage:
             "coletado_em": registro.coletado_em.astimezone(timezone.utc).isoformat(),
             "payload": registro.payload,
         }
-        conteudo = json.dumps(envelope, ensure_ascii=False, indent=2)
+        # JSON compacto: ~60-70% menor que indent=2
+        conteudo = json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))
+        novo_hash = self._hash_conteudo(envelope)
+
+        chave = (
+            registro.fonte,
+            registro.endpoint,
+            registro.identificador,
+        )
+
+        # 1. Verifica cache em memoria (rapido - sem I/O)
+        if self._cache_hash.get(chave) == novo_hash:
+            ultimo = self._ultimo_arquivo(registro)
+            if ultimo is not None:
+                logger.debug(
+                    "payload identico ao anterior - ignorado",
+                    extra={"fonte": registro.fonte, "id": registro.identificador},
+                )
+                return ultimo, False
+
+        # 2. Verifica em disco (robusto a restart do processo)
+        ultimo = self._ultimo_arquivo(registro)
+        if ultimo is not None:
+            envelope_anterior = json.loads(ultimo.read_text(encoding="utf-8"))
+            hash_em_disco = self._hash_conteudo(envelope_anterior)
+            if hash_em_disco == novo_hash:
+                self._cache_hash[chave] = novo_hash
+                logger.debug(
+                    "payload identico ao anterior em disco - ignorado",
+                    extra={"fonte": registro.fonte, "id": registro.identificador},
+                )
+                return ultimo, False
+
+        # 3. Conteudo mudou (ou e a primeira coleta): grava o arquivo
+        caminho = self.caminho_para(registro)
+        caminho.parent.mkdir(parents=True, exist_ok=True)
         caminho.write_text(conteudo, encoding="utf-8")
-        return caminho
+        self._cache_hash[chave] = novo_hash
+        return caminho, True
 
     def salvar_muitos(self, registros: Sequence[RawRecord]) -> int:
         if not registros:
             return 0
 
         manifestos: list[dict[str, object]] = []
+        ignorados = 0
         for registro in registros:
-            caminho = self.salvar(registro)
+            caminho, gravado = self.salvar(registro)
+            if not gravado:
+                ignorados += 1
+                continue
             bruto = caminho.read_bytes()
             manifestos.append(
                 {
@@ -96,19 +177,25 @@ class RawStorage:
                     "endpoint": registro.endpoint,
                     "identificador": registro.identificador,
                     "caminho_arquivo": str(caminho.relative_to(self.base_dir)),
-                    "hash_payload": hashlib.sha256(bruto).hexdigest(),
+                    "hash_payload": self._hash_conteudo(json.loads(bruto)),
                     "tamanho_bytes": len(bruto),
                     "coletado_em": registro.coletado_em,
                 }
             )
 
-        if self.registrar_no_banco:
+        if manifestos and self.registrar_no_banco:
             self._registrar(manifestos)
 
-        logger.info(
-            "payloads brutos gravados",
-            extra={"quantidade": len(manifestos), "diretorio": str(self.base_dir)},
-        )
+        if ignorados:
+            logger.info(
+                "payloads brutos ignorados por hash identico",
+                extra={"ignorados": ignorados, "gravados": len(manifestos)},
+            )
+        if manifestos:
+            logger.info(
+                "payloads brutos gravados",
+                extra={"quantidade": len(manifestos), "diretorio": str(self.base_dir)},
+            )
         return len(manifestos)
 
     @staticmethod
@@ -159,3 +246,7 @@ class NullRawStorage:
 
     def salvar_muitos(self, registros: Sequence[RawRecord]) -> int:
         return len(registros)
+
+
+
+

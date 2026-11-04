@@ -136,6 +136,7 @@ def test_intervalos_vem_da_configuracao():
     """Os intervalos sao configuraveis por `.env`, nao constantes no codigo."""
 
     class FakeSettings:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 15
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -174,6 +175,7 @@ def test_intervalos_vem_da_configuracao():
 
     tarefas = {t.nome: t.intervalo_segundos for t in montar_tarefas(FakeSettings())}
     assert tarefas == {
+        "purga_raw": 3600,
         "steam": 900,
         "steam_online": 900,
         "steam_ofertas": 900,
@@ -207,6 +209,7 @@ def test_intervalos_vem_da_configuracao():
 
 def test_tarefa_de_preco_so_entra_com_chave_do_itad():
     class SemChave:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -248,6 +251,7 @@ def test_tarefa_de_preco_so_entra_com_chave_do_itad():
 
 def test_tarefa_de_resumo_reviews_so_entra_com_chave_do_groq():
     class SemChave:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -289,6 +293,7 @@ def test_tarefa_de_resumo_reviews_so_entra_com_chave_do_groq():
 
 def test_tarefa_de_tempo_jogo_nao_entra_quando_desabilitada():
     class Desabilitada:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -330,6 +335,7 @@ def test_tarefa_de_tempo_jogo_nao_entra_quando_desabilitada():
 
 def test_tarefa_de_xbox_nao_entra_quando_desabilitada():
     class Desabilitada:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -374,6 +380,7 @@ def test_tarefa_de_catalogo_steam_so_entra_com_chave(monkeypatch):
     `GetAppList` nem aceita a chamada (ver `SteamStoreClient.listar_apps`)."""
 
     class SemChave:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15
@@ -425,6 +432,7 @@ def test_tarefa_de_catalogo_steam_so_entra_com_chave(monkeypatch):
 
 def test_pandascore_troca_o_hltv_quando_ha_chave():
     class ComPandaScore:
+        agendador_purga_raw_minutos = 60
         agendador_steam_minutos = 60
         agendador_steam_online_minutos = 15
         agendador_steam_ofertas_minutos = 15

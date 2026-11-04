@@ -53,18 +53,17 @@ def _upsert_jogos(sessao: Session, resultado: ResultadoSteam) -> int:
         return 0
 
     linhas = [jogo.model_dump() for jogo in jogos_validos]
-    stmt = pg_insert(DimJogoSteam).values(linhas)
-    atualizaveis = {
-        coluna: stmt.excluded[coluna]
-        for coluna in linhas[0]
-        if coluna != "app_id"
-    }
-    atualizaveis["atualizado_em"] = func.now()
-    # Carimbo de quando a ficha (recursos, idiomas, SteamSpy...) foi extraida.
-    # Sempre agora: parse_appdetails roda em toda carga.
-    atualizaveis["coletado_ficha_em"] = func.now()
-    stmt = stmt.on_conflict_do_update(index_elements=["app_id"], set_=atualizaveis)
-    sessao.execute(stmt)
+    for lote in em_lotes(linhas):
+        stmt = pg_insert(DimJogoSteam).values(lote)
+        atualizaveis = {
+            coluna: stmt.excluded[coluna]
+            for coluna in lote[0]
+            if coluna != "app_id"
+        }
+        atualizaveis["atualizado_em"] = func.now()
+        atualizaveis["coletado_ficha_em"] = func.now()
+        stmt = stmt.on_conflict_do_update(index_elements=["app_id"], set_=atualizaveis)
+        sessao.execute(stmt)
     return len(linhas)
 
 
@@ -106,16 +105,17 @@ def _upsert_snapshots(sessao: Session, resultado: ResultadoSteam) -> int:
     # `load_steam_precos.py` (historico/promocao, Fase 35) - `fato_snapshot_jogo_steam`
     # nao tem essa coluna, entao sai do dict antes do upsert.
     linhas = [snap.model_dump(exclude={"preco_original"}) for snap in resultado.snapshots]
-    stmt = pg_insert(FatoSnapshotJogoSteam).values(linhas)
-    atualizaveis = {
-        coluna: stmt.excluded[coluna]
-        for coluna in linhas[0]
-        if coluna not in ("app_id", "janela_coleta")
-    }
-    stmt = stmt.on_conflict_do_update(
-        constraint="uq_snapshot_app_janela", set_=atualizaveis
-    )
-    sessao.execute(stmt)
+    for lote in em_lotes(linhas):
+        stmt = pg_insert(FatoSnapshotJogoSteam).values(lote)
+        atualizaveis = {
+            coluna: stmt.excluded[coluna]
+            for coluna in lote[0]
+            if coluna not in ("app_id", "janela_coleta")
+        }
+        stmt = stmt.on_conflict_do_update(
+            constraint="uq_snapshot_app_janela", set_=atualizaveis
+        )
+        sessao.execute(stmt)
     return len(linhas)
 
 

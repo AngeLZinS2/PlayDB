@@ -1,4 +1,4 @@
-"""Coletor do dominio catalogo/mercado (Steam).
+﻿"""Coletor do dominio catalogo/mercado (Steam).
 
 Tres endpoints publicos, nenhum exige chave de API:
 
@@ -18,13 +18,14 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Any, Sequence
 
 import requests
 
 from services.collectors.base import BaseCollector, RawRecord
-from services.collectors.http_client import RateLimitedClient
+from services.collectors.http_client import RateLimitedClient, RespostaInvalidaError
 from config import Settings, get_settings
 from services.etl.load_steam import carregar
 from services.etl.transform_steam import (
@@ -119,7 +120,7 @@ def apps_com_preco_alterado(limite: int = 0) -> list[int]:
     Le a fila persistida no Postgres (`dim_app_steam_nome.pendente_atualizacao_preco`,
     marcada pelo passo incremental de `steam_catalogo.py`) - nenhuma fila em
     memoria/Redis. A tarefa `steam` une esta lista ao criterio de selecao que
-    ja tem (top-jogados ∪ ja-no-banco ∪ semente); o flag so e zerado depois que
+    ja tem (top-jogados âˆª ja-no-banco âˆª semente); o flag so e zerado depois que
     `load_steam.py` reprocessa o `appdetails` daquele app_id com sucesso.
     """
     from sqlalchemy import select
@@ -146,11 +147,14 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
         raw_storage: Any,
         app_ids: Sequence[int] | None = None,
         settings: Settings | None = None,
+        orcamento_segundos: float | None = None,
     ) -> None:
         super().__init__(raw_storage)
         self.settings = settings or get_settings()
         self.app_ids = list(app_ids) if app_ids else carregar_apps_semente()
         self.falhas = 0
+        self.orcamento_segundos = orcamento_segundos
+        self.apps_processados: list[int] = []
 
         self.store_client = RateLimitedClient(
             nome="steam-store",
@@ -240,7 +244,7 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
 
             try:
                 dados = self.api_client.get_json(URL_GETAPPLIST, params)
-            except (requests.RequestException, ValueError) as exc:
+            except (requests.RequestException, ValueError, RespostaInvalidaError) as exc:
                 self.logger.warning(
                     "falha ao paginar GetAppList",
                     extra={"pagina": pagina, "erro": f"{type(exc).__name__}: {exc}"},
@@ -345,13 +349,22 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
     def collect(self) -> list[RawRecord]:
         registros: list[RawRecord] = []
         total = len(self.app_ids)
+        inicio = time.monotonic()
+        self.apps_processados = []
 
         for posicao, app_id in enumerate(self.app_ids, start=1):
+            # Termina o app em curso e persiste o lote antes de liberar a fila.
+            if self.apps_processados and self.orcamento_segundos is not None and (
+                time.monotonic() - inicio >= self.orcamento_segundos
+            ):
+                self.logger.info("orcamento Steam atingido", extra={"processados": len(self.apps_processados), "total": total})
+                break
             self.logger.info(
                 "coletando app",
                 extra={"app_id": app_id, "posicao": posicao, "total": total},
             )
             registros.extend(self._coletar_app(app_id))
+            self.apps_processados.append(app_id)
 
         return registros
 
@@ -397,7 +410,7 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
         for endpoint, cliente, url, params in chamadas:
             try:
                 payload = cliente.get_json(url, params)
-            except (requests.RequestException, ValueError) as exc:
+            except (requests.RequestException, ValueError, RespostaInvalidaError) as exc:
                 self.falhas += 1
                 self.logger.warning(
                     "falha ao coletar endpoint",
@@ -457,7 +470,7 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
                         "cursor": cursor,
                     },
                 )
-            except (requests.RequestException, ValueError) as exc:
+            except (requests.RequestException, ValueError, RespostaInvalidaError) as exc:
                 self.falhas += 1
                 self.logger.warning(
                     "falha ao coletar avaliacoes",
@@ -499,3 +512,4 @@ class SteamCollector(BaseCollector[ResultadoSteam]):
         self.store_client.close()
         self.api_client.close()
         self.spy_client.close()
+

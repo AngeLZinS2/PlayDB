@@ -1,4 +1,4 @@
-"""Ofertas (promocoes ativas) do catalogo Steam - Fase 35.
+﻿"""Ofertas (promocoes ativas) do catalogo Steam - Fase 35.
 
 Le so do Postgres - nunca chama a Steam ao vivo. `steam_promocoes` e
 alimentada por `load_steam_precos.py`, uma transicao real de desconto por
@@ -21,7 +21,8 @@ from views.schemas import OfertaSteam, PaginaOfertasSteam, TagOfertaSteam
 
 router = APIRouter(prefix="/api/steam", tags=["steam"])
 
-OrdenarOfertaPor = Literal["nome_asc", "desconto_desc", "preco_asc"]
+OrdenarOfertaPor = Literal["nome_asc", "desconto_desc", "preco_asc", "relevancia_desc"]
+PerfilOferta = Literal["todos", "aaa", "aa", "grandes"]
 
 #: A lista de Ofertas mostra JOGO, e so. A varredura tambem traz DLC
 #: (`category1=21`), porque a promocao dela importa - mas o lugar dela e a
@@ -75,6 +76,7 @@ def listar_ofertas(
     moeda: str | None = Query(None, min_length=1, max_length=8),
     tag: int | None = Query(None, description="id de tag da Steam (genero/categoria)"),
     categoria: int | None = Query(None, description="id de tag de caracteristica/tema"),
+    perfil: PerfilOferta = Query("todos", description="porte editorial calculado: AAA, AA ou grandes titulos"),
     ordenar_por: OrdenarOfertaPor = "nome_asc",
     limite: int = Query(24, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -99,6 +101,13 @@ def listar_ofertas(
     for id_tag in (tag, categoria):
         if id_tag is not None:
             condicoes.append(DimJogoSteam.tags_steam.any(id_tag))
+    if perfil == "aaa":
+        condicoes.append((DimJogoSteam.nota_metacritic >= 80) & (DimJogoSteam.analises_totais >= 10000))
+    elif perfil == "aa":
+        condicoes.append((DimJogoSteam.nota_metacritic >= 70) & (DimJogoSteam.analises_totais >= 2000))
+    elif perfil == "grandes":
+        condicoes.append(((DimJogoSteam.nota_metacritic >= 80) & (DimJogoSteam.analises_totais >= 10000)) | ((DimJogoSteam.nota_metacritic >= 70) & (DimJogoSteam.analises_totais >= 2000))
+)
     if pais:
         condicoes.append(PromocaoSteam.pais == pais.upper())
     if moeda:
@@ -118,7 +127,9 @@ def listar_ofertas(
         select(func.count()).select_from(base.with_only_columns(PromocaoSteam.app_id).subquery())
     ) or 0
 
-    if ordenar_por == "preco_asc":
+    if ordenar_por == "relevancia_desc":
+        base = base.order_by(desc(DimJogoSteam.analises_totais), desc(DimJogoSteam.nota_metacritic), PromocaoSteam.preco_final.asc())
+    elif ordenar_por == "preco_asc":
         base = base.order_by(PromocaoSteam.preco_final.asc())
     elif ordenar_por == "desconto_desc":
         base = base.order_by(
@@ -127,7 +138,7 @@ def listar_ofertas(
     else:
         # Alfabetica de verdade: `collate "C"` ordenaria por byte e jogaria
         # todo titulo com acento ou minuscula pro fim da lista. Sem isso,
-        # "Ámbar" nao cairia perto de "Amnesia" e a ordem pareceria quebrada
+        # "Ãmbar" nao cairia perto de "Amnesia" e a ordem pareceria quebrada
         # pra quem le em portugues.
         base = base.order_by(func.lower(DimJogoSteam.nome).asc(), DimJogoSteam.app_id.asc())
     base = base.limit(limite).offset(offset)
@@ -195,3 +206,6 @@ def tags_das_ofertas(
         )
         for id_tag, ofertas, nome in sessao.execute(consulta)
     ]
+
+
+

@@ -39,6 +39,7 @@ import logging
 import signal
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -78,6 +79,17 @@ class Tarefa:
     #: `time.monotonic()` do ultimo sucesso. 0 = nunca teve. E o que sustenta
     #: o "sem sucesso ha tempo demais" do resumo diario.
     ultimo_sucesso: float = 0.0
+    historico: deque[tuple[float, bool]] = field(default_factory=deque)
+
+    def registrar_resultado(self, sucesso: bool) -> None:
+        agora = time.monotonic()
+        self.execucoes += 1
+        self.historico.append((agora, sucesso))
+        self.limpar_historico(agora)
+
+    def limpar_historico(self, agora: float) -> None:
+        while self.historico and self.historico[0][0] <= agora - 86400:
+            self.historico.popleft()
 
     def reagendar(self, agora: float, sucesso: bool) -> None:
         espera = self.intervalo_segundos if sucesso else ESPERA_APOS_FALHA_SEGUNDOS
@@ -129,10 +141,41 @@ def _apps_monitorados() -> list[int]:
         )
 
 
+# Cursores independentes; uma falha ou app indisponivel nao prende o inicio
+# da fila para sempre. A pendencia no banco so sai apos persistir o preco.
+_cursores_steam: dict[str, int] = {}
+
+
+def _lote_steam(apps: list[int], fonte: str, limite: int) -> list[int]:
+    ordenados = sorted(set(apps))
+    cursor = _cursores_steam.get(fonte, 0)
+    return ([a for a in ordenados if a > cursor] + [a for a in ordenados if a <= cursor])[:limite]
+
+
+def _rodar_lote_steam(apps: list[int], fonte: str, limite: int,
+                      settings: Settings, storage: RawStorage) -> CollectionResult:
+    from services.collectors.steam_collector import SteamCollector
+
+    lote = _lote_steam(apps, fonte, limite)
+    if not lote:
+        return CollectionResult(fonte=fonte, sucesso=True)
+    coletor = SteamCollector(
+        raw_storage=storage, app_ids=lote, settings=settings,
+        orcamento_segundos=min(settings.agendador_steam_orcamento_segundos,
+                              settings.agendador_steam_precos_alterados_minutos * 30),
+    )
+    logger.info("lote Steam selecionado", extra={"fonte": fonte, "selecionados": len(lote), "fila": len(apps)})
+    try:
+        return coletor.run(carregar=True)
+    finally:
+        if coletor.apps_processados:
+            _cursores_steam[fonte] = coletor.apps_processados[-1]
+        coletor.close()
+
+
 def _coletar_steam(settings: Settings, storage: RawStorage) -> CollectionResult:
     from services.collectors.steam_collector import (
-        SteamCollector,
-        apps_com_preco_alterado,
+        carregar_apps_semente,
         top_mais_jogados,
     )
 
@@ -150,34 +193,20 @@ def _coletar_steam(settings: Settings, storage: RawStorage) -> CollectionResult:
         descobertos = [app for app in do_ranking if app not in ja_conhecidos]
         monitorados = monitorados + descobertos
 
-    # Fila de preco alterado (Fase 35): apps cujo `price_change_number` mudou
-    # desde o ultimo sync do catalogo completo. Persistida no Postgres, nao em
-    # memoria - sobrevive a restart. Some aos ja monitorados como o ranking
-    # acima; `load_steam.py` desmarca cada um depois de reprocessar.
-    ja_conhecidos = set(monitorados)
-    com_preco_alterado = [
-        app for app in apps_com_preco_alterado() if app not in ja_conhecidos
-    ]
-    monitorados = monitorados + com_preco_alterado
-
     logger.info(
         "apps monitorados",
         extra={
             "quantidade": len(monitorados) or "semente",
             "novos_do_ranking": len(descobertos),
-            "preco_alterado": len(com_preco_alterado),
         },
     )
 
     # `app_ids=None` faz o coletor usar a semente - o que so vale numa base
     # vazia, no primeiro `up`.
-    coletor = SteamCollector(
-        raw_storage=storage, app_ids=monitorados or None, settings=settings
+    return _rodar_lote_steam(
+        monitorados or carregar_apps_semente(), "steam",
+        settings.agendador_steam_apps_por_rodada, settings, storage,
     )
-    try:
-        return coletor.run(carregar=True)
-    finally:
-        coletor.close()
 
 
 def _coletar_steam_precos_alterados(settings: Settings, storage: RawStorage) -> CollectionResult:
@@ -189,17 +218,16 @@ def _coletar_steam_precos_alterados(settings: Settings, storage: RawStorage) -> 
     os ~90 monitorados inteiros) - e quando nao ha ninguem sinalizado, nem
     chama a rede.
     """
-    from services.collectors.steam_collector import SteamCollector, apps_com_preco_alterado
+    from services.collectors.steam_collector import apps_com_preco_alterado
 
     alterados = apps_com_preco_alterado()
     if not alterados:
         return CollectionResult(fonte="steam", sucesso=True)
 
-    coletor = SteamCollector(raw_storage=storage, app_ids=alterados, settings=settings)
-    try:
-        return coletor.run(carregar=True)
-    finally:
-        coletor.close()
+    return _rodar_lote_steam(
+        alterados, "steam_precos_alterados",
+        settings.agendador_steam_precos_apps_por_rodada, settings, storage,
+    )
 
 
 def _coletar_steam_catalogo(settings: Settings, storage: RawStorage) -> CollectionResult:
@@ -839,6 +867,73 @@ def _treinar_confronto(settings: Settings, storage: RawStorage) -> CollectionRes
     return resultado
 
 
+def _purgar_raw_data(settings: Settings, storage: RawStorage) -> CollectionResult:
+    """Apaga arquivos raw mais antigos que `purga_raw_manter_dias` dias.
+
+    Os dados historicos ja foram normalizados e inseridos no PostgreSQL; o
+    diretorio `data/raw/` serve apenas de fallback para reprocessamento
+    recente. Manter tudo para sempre enche o disco: so a pasta
+    `steam_ofertas` gera ~2 GB por dia (400 paginas x 235 KB cada).
+
+    A purga e conservadora por design:
+    - So apaga arquivos `.json` (nunca diretorios com subpastas com dados).
+    - Remove diretorios vazios que sobrarem depois, mas so os folha.
+    - Nao toca na base de dados (a tabela `raw_data` segue intacta).
+    """
+    import os
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path
+
+    base = storage.base_dir
+    if not base.exists():
+        return CollectionResult(fonte="purga_raw", sucesso=True)
+
+    limite = datetime.now(tz=timezone.utc) - timedelta(days=settings.purga_raw_manter_dias)
+    apagados = 0
+    bytes_liberados = 0
+    erros = 0
+
+    for arquivo in base.rglob("*.json"):
+        try:
+            mtime = datetime.fromtimestamp(arquivo.stat().st_mtime, tz=timezone.utc)
+            if mtime < limite:
+                tamanho = arquivo.stat().st_size
+                arquivo.unlink()
+                apagados += 1
+                bytes_liberados += tamanho
+        except OSError as exc:
+            erros += 1
+            logger.warning(
+                "purga: nao foi possivel apagar arquivo",
+                extra={"arquivo": str(arquivo), "erro": str(exc)},
+            )
+
+    # Remove diretorios vazios de baixo para cima
+    for dirpath, dirnames, filenames in os.walk(base, topdown=False):
+        if not dirnames and not filenames:
+            try:
+                Path(dirpath).rmdir()
+            except OSError:
+                pass
+
+    mb = bytes_liberados / (1024 * 1024)
+    logger.info(
+        "purga de raw concluida",
+        extra={
+            "apagados": apagados,
+            "mb_liberados": round(mb, 1),
+            "manter_dias": settings.purga_raw_manter_dias,
+            "erros": erros,
+        },
+    )
+    resultado = CollectionResult(fonte="purga_raw", sucesso=erros == 0)
+    resultado.registros_coletados = apagados
+    resultado.registros_processados = apagados
+    resultado.registros_carregados = apagados
+    resultado.falhas = erros
+    return resultado
+
+
 def montar_tarefas(settings: Settings) -> list[Tarefa]:
     """As tarefas do agendador, na ordem em que rodam quando empatam.
 
@@ -1087,6 +1182,13 @@ def montar_tarefas(settings: Settings) -> list[Tarefa]:
             executar=_coletar_herois_dota,
         )
     )
+    tarefas.append(
+        Tarefa(
+            nome="purga_raw",
+            intervalo_segundos=settings.agendador_purga_raw_minutos * 60,
+            executar=_purgar_raw_data,
+        )
+    )
     return tarefas
 
 
@@ -1323,6 +1425,8 @@ def montar_resumo(tarefas: list[Tarefa]) -> str:
     mensagem por dia prova que o caminho inteiro esta vivo.
     """
     agora = time.monotonic()
+    for tarefa in tarefas:
+        tarefa.limpar_historico(agora)
 
     quebradas = [t for t in tarefas if t.falhas_seguidas >= _FALHAS_ANTES_DE_AVISAR]
     # Sem sucesso ha mais de 3x a propria cadencia - o equivalente, visto de
@@ -1339,8 +1443,9 @@ def montar_resumo(tarefas: list[Tarefa]) -> str:
         "[PlayDB] resumo de 24h",
         "",
         f"tarefas: {len(tarefas)}",
-        f"execucoes: {sum(t.execucoes for t in tarefas)}",
-        f"falhas: {sum(t.falhas for t in tarefas)}",
+        f"execucoes: {sum(len(t.historico) for t in tarefas)}",
+        f"falhas: {sum(not sucesso for t in tarefas for _, sucesso in t.historico)}",
+        "janela: ultimas 24h (desde o inicio do processo se reiniciado)",
     ]
 
     if quebradas:
@@ -1402,6 +1507,7 @@ def _executar(tarefa: Tarefa, settings: Settings, storage: RawStorage) -> bool:
     try:
         resultado = tarefa.executar(settings, storage)
     except Exception as exc:  # noqa: BLE001 - isolamento entre fontes
+        tarefa.registrar_resultado(False)
         # A contagem fica so em `_contar_falha` (chamado abaixo) - somar aqui
         # tambem contava duas vezes a mesma falha.
         logger.exception(
@@ -1418,7 +1524,7 @@ def _executar(tarefa: Tarefa, settings: Settings, storage: RawStorage) -> bool:
     duracao = time.monotonic() - inicio
     _conferir_duracao(tarefa, duracao)
 
-    tarefa.execucoes += 1
+    tarefa.registrar_resultado(resultado.sucesso)
     if not resultado.sucesso:
         logger.warning(
             "coleta nao concluida",
