@@ -1,8 +1,8 @@
-import type { Traducoes } from "./pt";
+﻿import type { Traducoes } from "./pt";
 
 const en: Traducoes = {
   comum: {
-    carregando: "Loading…",
+    carregando: "Loadingâ€¦",
     emBreve: "coming soon",
     verMais: "see more",
     nadaColetadoAinda: "Nothing collected yet.",
@@ -21,7 +21,7 @@ const en: Traducoes = {
       proximaPagina: "Next page",
     },
     seletorFiltro: {
-      buscarEm: "Search in {{n}}…",
+      buscarEm: "Search in {{n}}â€¦",
       nadaEncontrado: "Nothing found.",
     },
     tempo: {
@@ -53,11 +53,11 @@ const en: Traducoes = {
     canaisTransmissao: {
       oficial: "official",
       assistir: "watch",
-      assistirComCanais: "watch · {{n}} channels",
+      assistirComCanais: "watch Â· {{n}} channels",
     },
     catalogoCartao: {
       daLoja: "from the store",
-      buscandoDados: "fetching data…",
+      buscandoDados: "fetching dataâ€¦",
       semColeta: "not collected",
       jogando: "playing",
     },
@@ -120,7 +120,7 @@ const en: Traducoes = {
     partidaNaoEncontrada: "Match not found.",
     ondeAssistir: "Where to watch",
     aindaNaoComecou: "The match hasn't started yet. Come back here to follow the score and the broadcast channels.",
-    semPlacarPorMapa: "No per-map score for this match — the source only publishes the series result.",
+    semPlacarPorMapa: "No per-map score for this match â€” the source only publishes the series result.",
   },
 
   visaoConfrontos: {
@@ -157,7 +157,7 @@ const en: Traducoes = {
     semDuracaoNemJogador: "no duration or player: the ticker doesn't publish it",
     formatoDasSeries: "Series format",
     formatoDescricao:
-      "Best-of-N per matchup. This replaces the duration distribution — the source doesn't publish how long the match took.",
+      "Best-of-N per matchup. This replaces the duration distribution â€” the source doesn't publish how long the match took.",
     formatosNoCalendario: "{{n}} formats in the schedule",
     confrontosTotal: "{{n}} matchups",
     confrontosPorDia: "Matchups per day",
@@ -168,9 +168,9 @@ const en: Traducoes = {
 
   idioma: {
     nome: "Language",
-    portugues: "Português",
+    portugues: "PortuguÃªs",
     ingles: "English",
-    espanhol: "Español",
+    espanhol: "EspaÃ±ol",
   },
 
   nav: {
@@ -205,7 +205,7 @@ const en: Traducoes = {
       detalheDaPartida: "Match Detail",
       detalheDoHeroi: "Hero Detail",
       catalogoDeJogos: "Game Catalog",
-      catalogoLoja: "Catalog · {{loja}}",
+      catalogoLoja: "Catalog Â· {{loja}}",
     },
     mais: "More",
     verVisaoGeral: "see overview",
@@ -231,7 +231,7 @@ const en: Traducoes = {
     titulo1: "Game and esports data,",
     tituloDestaque: "straight from the source.",
     descricao:
-      "PlayDB collects Steam, Xbox and the professional esports scene, trains its own sentiment and forecast models, and shows where every number comes from — nothing here is estimated without saying so.",
+      "PlayDB collects Steam, Xbox and the professional esports scene, trains its own sentiment and forecast models, and shows where every number comes from â€” nothing here is estimated without saying so.",
     ctaEntrarPainel: "Enter the dashboard",
     ctaFalarAssistente: "Talk to the Assistant",
     estatisticas: {
@@ -252,39 +252,39 @@ const en: Traducoes = {
       catalogo: {
         titulo: "Steam & Xbox Catalog",
         descricao:
-          "Price, discount, concurrent players and genre — checked live on the store even when the game isn't in our database yet.",
+          "Price, discount, concurrent players and genre â€” checked live on the store even when the game isn't in our database yet.",
       },
       esports: {
         titulo: "Live E-Sports",
         descricao:
-          "Schedule, results and official ranking for Dota 2, CS, Valorant, LoL and more — straight from the source each scene publishes.",
+          "Schedule, results and official ranking for Dota 2, CS, Valorant, LoL and more â€” straight from the source each scene publishes.",
       },
       modelos: {
         titulo: "Models trained in-house",
         descricao:
-          "Review sentiment and match forecasting, validated against real data — with the baseline rate on display, not hidden behind a nice-looking percentage.",
+          "Review sentiment and match forecasting, validated against real data â€” with the baseline rate on display, not hidden behind a nice-looking percentage.",
       },
       assistente: {
         titulo: "AI Assistant",
         descricao:
-          "Ask your question, get an answer with the exact context that backed it up — every number it cites can be checked against the source.",
+          "Ask your question, get an answer with the exact context that backed it up â€” every number it cites can be checked against the source.",
       },
     },
     provaReal: {
       eyebrow: "Not a mockup",
       tituloPrefixo: "The ",
       tituloDestaque: "live",
-      tituloSufixo: " catalog, right now — straight from Valve.",
+      tituloSufixo: " catalog, right now â€” straight from Valve.",
       jogando: "{{contagem}} playing",
-      aguardando: "Checking Steam right now — the wall appears as soon as the response arrives.",
+      aguardando: "Checking Steam right now â€” the wall appears as soon as the response arrives.",
     },
     chamadaFinal: {
       titulo1: "The dashboard is running.",
       tituloDestaque: "Right now.",
       descricao:
-        "No sign-up needed to browse the data — only to favorite a game, save a team and use the AI Assistant with your own key.",
+        "No sign-up needed to browse the data â€” only to favorite a game, save a team and use the AI Assistant with your own key.",
       documentacao: "API Documentation",
-      rodape: "PlayDB · capstone project · own collection, no mocks",
+      rodape: "PlayDB Â· capstone project Â· own collection, no mocks",
     },
   },
 
@@ -294,7 +294,7 @@ const en: Traducoes = {
     semContato: "No contact",
     telemetryDeck: "Telemetry // Deck 01",
     ultimaSincronizacao: "Last sync:",
-    sincronizando: "Syncing…",
+    sincronizando: "Syncingâ€¦",
     sincronizar: "Sync",
     periodos: { dia: "24h", semana: "7 days", mes: "30 days", tudo: "All" },
     kpis: {
@@ -317,8 +317,8 @@ const en: Traducoes = {
     },
     top100: {
       titulo: "Top 100 most played on Steam",
-      descricao: "Players in-game right now, straight from Valve — updates on its own.",
-      atualizando: "updating…",
+      descricao: "Players in-game right now, straight from Valve â€” updates on its own.",
+      atualizando: "updatingâ€¦",
       aoVivo: "live",
       movimento: "Movement vs. last week",
     },
@@ -370,17 +370,17 @@ const en: Traducoes = {
       },
       liquipedia: {
         etiqueta: "LIQUIPEDIA",
-        descricao: "Match schedule, teams and tournament brackets — 66 esports wikis",
-        frequencia: "ticker 2×/day; teams and brackets daily",
+        descricao: "Match schedule, teams and tournament brackets â€” 66 esports wikis",
+        frequencia: "ticker 2Ã—/day; teams and brackets daily",
       },
       valve: {
         etiqueta: "VALVE",
-        descricao: "Official CS2 world ranking — per-team score",
+        descricao: "Official CS2 world ranking â€” per-team score",
         frequencia: "monthly (checked every week)",
       },
       hltv: {
         etiqueta: "CS2",
-        descricao: "Upcoming Counter-Strike matches — stable id, UTC time and event",
+        descricao: "Upcoming Counter-Strike matches â€” stable id, UTC time and event",
         frequencia: "every 5 min",
       },
       pandascore: {
@@ -391,11 +391,11 @@ const en: Traducoes = {
       vlr: {
         etiqueta: "VALORANT",
         descricao: "Valorant matches: series score, event and time",
-        frequencia: "results 1×/day; schedule every 5 min",
+        frequencia: "results 1Ã—/day; schedule every 5 min",
       },
       vlr_rankings: {
         etiqueta: "VALORANT",
-        descricao: "Team ranking by region — match forecast model prior",
+        descricao: "Team ranking by region â€” match forecast model prior",
         frequencia: "weekly",
       },
       vlr_detalhes: {
@@ -432,7 +432,7 @@ const en: Traducoes = {
   },
 
   catalogoSteam: {
-    buscarPlaceholder: "Search by game title or developer…",
+    buscarPlaceholder: "Search by game title or developerâ€¦",
     buscarAriaLabel: "Search game",
     genero: "Genre",
     categoria: "Category",
@@ -475,9 +475,9 @@ const en: Traducoes = {
     tabela: {
       titulo: "Telemetry & market catalog",
       exibindo: "Showing {{lista}} of {{total}} games monitored on the Valve Store",
-      maisDaLoja: " · +{{contagem}} from the store, not collected yet",
+      maisDaLoja: " Â· +{{contagem}} from the store, not collected yet",
       exportarCsv: "Export CSV",
-      buscandoNaLoja: "Searching the Steam store…",
+      buscandoNaLoja: "Searching the Steam storeâ€¦",
       nenhumJogo: "No game matches this filter.",
       semTelemetria:
         "No telemetry: the games from this search exist on the Steam store but haven't been collected yet. Open one of them in the table below.",
@@ -494,7 +494,7 @@ const en: Traducoes = {
       appId: "AppID:",
       pico: "Peak: {{contagem}}",
       daLoja: "from store",
-      buscandoDados: "fetching data…",
+      buscandoDados: "fetching dataâ€¦",
       semColeta: "not collected",
     },
     paginacao: {
@@ -504,7 +504,7 @@ const en: Traducoes = {
       pipeline: "Pipeline:",
       ativo: "active",
       semContato: "no contact",
-      ingest: "Steam store ingest · {{contagem}} {{palavra}}",
+      ingest: "Steam store ingest Â· {{contagem}} {{palavra}}",
       coleta: "collection",
       coletas: "collections",
     },
@@ -519,9 +519,9 @@ const en: Traducoes = {
     favoritarJogo: "Favorite game",
     gratuito: "Free",
     semFicha: {
-      coletando: "Fetching this game's data from Steam…",
+      coletando: "Fetching this game's data from Steamâ€¦",
       explicacao:
-        "This game came in through the deals sweep, which only stores name, image and tags. The full sheet (genre, reviews, telemetry) is being collected now — the page refreshes itself when it is done.",
+        "This game came in through the deals sweep, which only stores name, image and tags. The full sheet (genre, reviews, telemetry) is being collected now â€” the page refreshes itself when it is done.",
       tentarDeNovo: "Try again",
     },
     metacriticTitle: "Metacritic critic score",
@@ -551,13 +551,13 @@ const en: Traducoes = {
       descricao: "One point per collection window (default: 1 hour).",
       jogadores: "{{contagem}} players",
       nenhumSnapshot: "No snapshot collected for this game yet.",
-      umaColeta: "Only one collection so far — the series takes shape once the collector runs again.",
+      umaColeta: "Only one collection so far â€” the series takes shape once the collector runs again.",
       picoDaSerie: "Series peak:",
     },
     precoHistorico: {
       titulo: "Price history",
       descricao: "Same time axis as the player series.",
-      descricaoDedup: "Only one point when the price actually changes — not repeated every collection.",
+      descricaoDedup: "Only one point when the price actually changes â€” not repeated every collection.",
     },
     precoSteam: {
       promocaoDesde: "On sale since {{data}}",
@@ -571,7 +571,7 @@ const en: Traducoes = {
     },
     tabela: {
       titulo: "Telemetry history",
-      descricao: "One row per (app_id, collection window) — the fact table's idempotency key.",
+      descricao: "One row per (app_id, collection window) â€” the fact table's idempotency key.",
       exportarCsv: "Export CSV",
       nadaColetado: "Nothing collected yet.",
       colunas: {
@@ -587,7 +587,7 @@ const en: Traducoes = {
       titulo: "Game profile",
       descricao: "What the Steam page reports, plus SteamSpy's estimates.",
       naoColetada:
-        "The profile hasn't been collected yet — it comes from appdetails and SteamSpy, and the Steam collector fills it in on its next pass.",
+        "The profile hasn't been collected yet â€” it comes from appdetails and SteamSpy, and the Steam collector fills it in on its next pass.",
       classificacao: "Rating",
       plataformas: "Platforms",
       idiomas: "Languages",
@@ -601,38 +601,38 @@ const en: Traducoes = {
       livre: "Unrated",
       modosDeJogoRecursos: "Game modes and features",
       donosEstimados: "Estimated owners",
-      faixaSteamSpy: "SteamSpy range · not an exact number",
+      faixaSteamSpy: "SteamSpy range Â· not an exact number",
       tempoDeJogoMedio: "Average playtime",
       porDono: "per owner, total",
       recomendacoesNaLoja: "Store recommendations",
       dlc: "{{contagem}} DLC",
-      siteOficial: "official site ↗",
+      siteOficial: "official site â†—",
       oQueComunidadeMarca: "What the community tags",
-      rodape: "{{nome}} · Steam Store API + SteamSpy",
-      atualizada: " · updated {{tempo}}",
+      rodape: "{{nome}} Â· Steam Store API + SteamSpy",
+      atualizada: " Â· updated {{tempo}}",
     },
     noticias: {
       titulo: "Latest updates",
       descricao: "Patch notes and announcements from Steam's official feed.",
       vazio:
-        "No news collected yet. The game's official feed — patch notes and studio announcements — comes in on the next Steam collection.",
+        "No news collected yet. The game's official feed â€” patch notes and studio announcements â€” comes in on the next Steam collection.",
       post: "post",
       posts: "posts",
-      oficial: "Steam · official",
+      oficial: "Steam Â· official",
       maisRecente: "latest",
       abrirNaSteam: "Open on Steam",
     },
     ondeComprar: {
       titulo: "Where to buy",
       descricao: "Price comparison across stores (IsThereAnyDeal).",
-      descricaoComOfertas: "Current price across other stores — IsThereAnyDeal, ~33 stores.",
+      descricaoComOfertas: "Current price across other stores â€” IsThereAnyDeal, ~33 stores.",
       nenhumaOferta: "No store has an offer right now.",
       naoColetado:
-        "This game hasn't gone through the price collector (IsThereAnyDeal) yet — the next periodic run brings the comparison.",
+        "This game hasn't gone through the price collector (IsThereAnyDeal) yet â€” the next periodic run brings the comparison.",
       jaCustou: "Once cost",
       naLoja: " at {{loja}}",
       naData: " ({{data}})",
-      menorPrecoRegistrado: " — the lowest price ever recorded.",
+      menorPrecoRegistrado: " â€” the lowest price ever recorded.",
       minimaHistorica: "historical low:",
       menorPrecoEm: "lowest price recorded, on {{data}}",
       menorPrecoRegistradoTitle: "lowest price recorded",
@@ -644,20 +644,20 @@ const en: Traducoes = {
       melhor: "best",
       abrir: "open",
       rodape:
-        "Prices shown in BRL for Brazil. A third-party store's Steam key usually activates on your account — check the DRM column. Source: isthereanydeal.com",
+        "Prices shown in BRL for Brazil. A third-party store's Steam key usually activates on your account â€” check the DRM column. Source: isthereanydeal.com",
     },
     tempoParaZerar: {
       titulo: "How long it takes",
       descricao: "Community estimate (HowLongToBeat).",
       semTempoRegistrado: "We couldn't find enough community-recorded time for this game.",
       naoColetado:
-        "This game hasn't gone through the time collector (HowLongToBeat) yet — the next periodic run brings the estimate.",
+        "This game hasn't gone through the time collector (HowLongToBeat) yet â€” the next periodic run brings the estimate.",
       verNoHltb: "see on HowLongToBeat",
       historiaPrincipal: "Main story",
       historiaExtras: "Main + extras",
       completista: "Completionist (100%)",
       casadoComo: "Matched as",
-      noHltb: "on HowLongToBeat — the site doesn't share Steam's id, so the match is by name.",
+      noHltb: "on HowLongToBeat â€” the site doesn't share Steam's id, so the match is by name.",
     },
     requisitos: {
       titulo: "Requirements and languages",
@@ -675,13 +675,13 @@ const en: Traducoes = {
   ofertas: {
     titulo: "Deals",
     descricao:
-      "Promotions open RIGHT NOW on Steam itself — price observed by us, never inferred. No official Valve events: only real, per-game discounts show up here.",
+      "Promotions open RIGHT NOW on Steam itself â€” price observed by us, never inferred. No official Valve events: only real, per-game discounts show up here.",
     hero: {
       eyebrow: "Featured deals",
       titulo: "Great games, ",
       tituloDestaque: "amazing prices",
       descricao:
-        "Real discounts straight from Steam, no catalog heuristics — what shows up here is the price we actually observed, game by game.",
+        "Real discounts straight from Steam, no catalog heuristics â€” what shows up here is the price we actually observed, game by game.",
       cta: "See all deals",
       chip1Titulo: "Updated every hour",
       chip1Sub: "Synced straight with Steam",
@@ -690,7 +690,7 @@ const en: Traducoes = {
       chip3Titulo: "Straight from the source",
       chip3Sub: "No middleman, no heuristics",
     },
-    buscarPlaceholder: "Search a deal by title…",
+    buscarPlaceholder: "Search a deal by titleâ€¦",
     buscarAriaLabel: "Search a deal by title",
     descontoMinimo: "Minimum discount",
     todos: "All",
@@ -703,6 +703,10 @@ const en: Traducoes = {
     categoria: "Category",
     todasCategorias: "All categories",
     limparPrecoMaximo: "Clear maximum price",
+    perfil: "Profile",
+    todosPerfis: "All profiles",
+    grandesTitulos: "Big titles",
+    maisRelevantes: "Most relevant",
     ordenarPor: "Sort by",
     ordemAlfabetica: "Alphabetical",
     maiorDesconto: "Biggest discount",
@@ -728,7 +732,7 @@ const en: Traducoes = {
       rotulo: "Series period",
       dias: "{{dias}} days",
       umAno: "1 year",
-      indisponivel: "Not enough history — we only have {{dias}} days collected",
+      indisponivel: "Not enough history â€” we only have {{dias}} days collected",
     },
     estatisticas: {
       titulo: "Overall statistics",
@@ -741,7 +745,7 @@ const en: Traducoes = {
   },
 
   catalogoXbox: {
-    buscarPlaceholder: "Search by game title or publisher…",
+    buscarPlaceholder: "Search by game title or publisherâ€¦",
     buscarAriaLabel: "Search game",
     ordenacoes: {
       game_pass: "Game Pass first",
@@ -757,7 +761,7 @@ const en: Traducoes = {
       titulo: "Didn't find it in the collected catalog? Microsoft Store results",
       semResultado: "No Xbox Store game matches this search.",
       jaNoCatalogo: "already in catalog",
-      adicionando: "adding…",
+      adicionando: "addingâ€¦",
       adicionar: "+ add",
     },
     vazio: "Xbox catalog not collected yet.",
@@ -774,7 +778,7 @@ const en: Traducoes = {
     },
     tabela: {
       titulo: "Xbox Store catalog",
-      fonte: "Source: Microsoft's public catalog · BR market · unofficial",
+      fonte: "Source: Microsoft's public catalog Â· BR market Â· unofficial",
       colunas: { jogo: "Game", gamePass: "Game Pass", nota: "Rating", loja: "Store" },
       abrir: "open",
     },
@@ -783,14 +787,14 @@ const en: Traducoes = {
   jogoXbox: {
     resumoIA: {
       titulo: "AI Summary",
-      descricaoSemDado: "The Xbox Store doesn't publish review text — only the aggregate rating, already shown above.",
+      descricaoSemDado: "The Xbox Store doesn't publish review text â€” only the aggregate rating, already shown above.",
       aviso: "No match with the Steam catalog yet. If this game also exists there, you can search for it now.",
-      buscando: "Searching Steam…",
+      buscando: "Searching Steamâ€¦",
       buscarAvaliacoes: "Search reviews on Steam",
       descricaoComDado:
-        "The Xbox Store doesn't publish review text — this summary comes from the Steam community for the same game.",
-      viaSteam: "via Steam · {{nome}}",
-      gerado: "generated {{tempo}} · {{contagem}} reviews in the sample",
+        "The Xbox Store doesn't publish review text â€” this summary comes from the Steam community for the same game.",
+      viaSteam: "via Steam Â· {{nome}}",
+      gerado: "generated {{tempo}} Â· {{contagem}} reviews in the sample",
       oQueAgradou: "What people liked",
       oQueIncomodou: "What bothered people",
     },
@@ -803,7 +807,7 @@ const en: Traducoes = {
       notaDaLoja: "Store rating",
       microsoftStore: "MICROSOFT STORE",
       semAvaliacoesNaLoja: "no reviews on the store",
-      avaliacoesUltimos7Dias: "{{contagem}} reviews · ★ {{nota}} over the last 7 days",
+      avaliacoesUltimos7Dias: "{{contagem}} reviews Â· â˜… {{nota}} over the last 7 days",
       avaliacoesTotal: "{{contagem}} reviews",
     },
     sobre: "About",
@@ -815,9 +819,9 @@ const en: Traducoes = {
     precoHistorico: {
       titulo: "Price history",
       descricao: "One point per collection (default: every 6 hours), for the BR market.",
-      semColeta: "No listed price collected — this game may only be available via Game Pass in Brazil.",
-      umaColeta: "Only one collection so far — the series takes shape once the collector runs again.",
-      rodape: "Xbox Store · BR market",
+      semColeta: "No listed price collected â€” this game may only be available via Game Pass in Brazil.",
+      umaColeta: "Only one collection so far â€” the series takes shape once the collector runs again.",
+      rodape: "Xbox Store Â· BR market",
     },
     notaAoLongoDoTempo: {
       titulo: "Rating over time",
@@ -825,17 +829,17 @@ const en: Traducoes = {
     },
     ondeComprar: {
       titulo: "Where to buy",
-      descricao: "The listing pulls from Microsoft's public store — the purchase happens there.",
+      descricao: "The listing pulls from Microsoft's public store â€” the purchase happens there.",
       abrirNaMicrosoftStore: "Open on Microsoft Store",
       semLink: "No store link for this game.",
     },
   },
 
   catalogoPlayStation: {
-    titulo: "PlayStation Store — coming soon",
+    titulo: "PlayStation Store â€” coming soon",
     descricaoPrefixo: "The PlayStation Store listing depends on approval of the ",
     descricaoSufixo:
-      " API key — prices, discounts and PS Plus status. Once it's approved, this tab will list the catalog the same way the others already do. The rest of the site works fine without it.",
+      " API key â€” prices, discounts and PS Plus status. Once it's approved, this tab will list the catalog the same way the others already do. The rest of the site works fine without it.",
   },
 
   partidas: {
@@ -847,12 +851,12 @@ const en: Traducoes = {
       deckResultados: "Head-to-head // Deck 04",
       deckPartidas: "Match Analytics // Deck 02",
       descricaoResultados:
-        "Decided series score, from the schedule — Liquipedia and OP.GG. The grain is the matchup: a 3-1 is one row, not three matches.",
+        "Decided series score, from the schedule â€” Liquipedia and OP.GG. The grain is the matchup: a 3-1 is one row, not three matches.",
       descricaoComDetalhe:
-        "Star schema of professional matches. One match becomes ten fact rows — one per player — and the dimensions are shared across games.",
+        "Star schema of professional matches. One match becomes ten fact rows â€” one per player â€” and the dimensions are shared across games.",
       descricaoSemDetalhe:
-        "This game doesn't have per-player match detail — the source publishes the matchup result, not what happened inside it. See the Results tab.",
-      atualizando: "Updating…",
+        "This game doesn't have per-player match detail â€” the source publishes the matchup result, not what happened inside it. See the Results tab.",
+      atualizando: "Updatingâ€¦",
       atualizarTelemetria: "Refresh telemetry",
     },
     filtros: {
@@ -860,19 +864,19 @@ const en: Traducoes = {
       todosOsTorneios: "All tournaments",
       modo: "Mode",
       todosOsModos: "All modes",
-      buscarPlaceholder: "Search by tournament or match ID…",
+      buscarPlaceholder: "Search by tournament or match IDâ€¦",
       buscarAriaLabel: "Search match",
     },
     proximasPartidas: {
       titulo: "Upcoming matches",
       descricao:
-        "The ones still to happen — PandaScore (CS, LoL, CoD, OW, R6, RL), vlr.gg (Valorant) and the Liquipedia ticker. Updates on its own.",
-      atualizando: "updating…",
+        "The ones still to happen â€” PandaScore (CS, LoL, CoD, OW, R6, RL), vlr.gg (Valorant) and the Liquipedia ticker. Updates on its own.",
+      atualizando: "updatingâ€¦",
       marcadas: "{{contagem}} scheduled",
       vazio: "No match scheduled for this game right now.",
     },
     semDetalhePorJogadorPrefixo:
-      "This game doesn't have per-player match detail (duration, KDA) — the source only publishes the series score. The decided history is in the ",
+      "This game doesn't have per-player match detail (duration, KDA) â€” the source only publishes the series score. The decided history is in the ",
     semDetalhePorJogadorSufixo: " tab.",
     kpis: {
       partidasAnalisadas: "Matches analyzed",
@@ -885,7 +889,7 @@ const en: Traducoes = {
       radiantVsDire: "Radiant vs Dire",
       equilibrio: "BALANCE",
       vitoriasRadiant: "Radiant-side wins",
-      radiantDirePct: "Radiant {{radiant}} · Dire {{dire}}",
+      radiantDirePct: "Radiant {{radiant}} Â· Dire {{dire}}",
       equilibrado: "BALANCED",
       desvio: "SKEWED",
       jogadoresMonitorados: "Players monitored",
@@ -908,7 +912,7 @@ const en: Traducoes = {
     },
     confrontosDecididos: {
       titulo: "Matchups with a result",
-      descricao: "Series score, from the schedule — Liquipedia and OP.GG. A 3-1 is one matchup, not three matches.",
+      descricao: "Series score, from the schedule â€” Liquipedia and OP.GG. A 3-1 is one matchup, not three matches.",
       emTela: "{{contagem}} on screen",
       vazio: "No decided matchup on this game's schedule.",
       confrontosNestaPagina: "{{contagem}} matchups on this page",
@@ -935,7 +939,7 @@ const en: Traducoes = {
       pipeline: "Pipeline:",
       ativo: "active",
       semContato: "no contact",
-      ingest: "OpenDota ingest · {{contagem}} matches",
+      ingest: "OpenDota ingest Â· {{contagem}} matches",
     },
   },
 
@@ -989,9 +993,9 @@ const en: Traducoes = {
     fonteRanking: "Ranking",
     aviso: {
       validacaoTemporal:
-        "Time-based validation on {{avaliadas}} matches: {{acuracia}} accuracy (±{{margem}}), against a baseline rate of {{taxaBase}}.",
+        "Time-based validation on {{avaliadas}} matches: {{acuracia}} accuracy (Â±{{margem}}), against a baseline rate of {{taxaBase}}.",
       modeloSupera:
-        "The model beats the baseline, but the margin of error is still wide — more matches narrow the interval.",
+        "The model beats the baseline, but the margin of error is still wide â€” more matches narrow the interval.",
       semPoderPreditivoPrefixo: "With this sample the model hasn't shown predictive power yet:",
       semPoderPreditivoSufixo:
         "always picking the most frequent side would give the same result. The ROC-AUC of {{rocAuc}} suggests some signal in the ranking, but {{avaliadas}} matches don't settle that. Read the probabilities as",
@@ -1002,7 +1006,7 @@ const en: Traducoes = {
     pontosNoRanking: "{{pontos}} points on the {{fonte}} ranking",
     posicaoNoRanking: "Position on the {{fonte}} ranking",
     badgeConfianca: {
-      amostraCurta: "Short sample · {{avaliadas}} matches",
+      amostraCurta: "Short sample Â· {{avaliadas}} matches",
       superaOChute: "Beats the baseline",
       semPoderPreditivo: "No predictive power",
     },
@@ -1025,24 +1029,24 @@ const en: Traducoes = {
     entraNaConta: "counted",
     semDadoDosDoisLados: "no data on either side",
     motorPrevisao: "Forecast engine",
-    bradleyTerry: "· regularized Bradley-Terry",
+    bradleyTerry: "Â· regularized Bradley-Terry",
     priorTitle:
       "Prior: ranking gap from {{fonte}} (weight {{peso}}, snapshot from {{data}}). Pulls a team with little history toward its ranking position instead of 50%.",
-    priorRanking: "· prior: {{fonte}} ranking",
+    priorRanking: "Â· prior: {{fonte}} ranking",
     vs: "VS",
-    confrontosDiretos: "Head-to-head: {{a}}–{{b}} for {{nome}}",
+    confrontosDiretos: "Head-to-head: {{a}}â€“{{b}} for {{nome}}",
     nuncaSeEnfrentaram: "Never faced each other in the collected data",
     estatisticasPrePartida: {
       titulo: "Pre-match stats",
       descricao:
-        "Strength and the marked context features are counted. The other rows describe the teams but aren't summed — they're already baked into the strength.",
+        "Strength and the marked context features are counted. The other rows describe the teams but aren't summed â€” they're already baked into the strength.",
       legenda:
-        "marks what the model weighted: strength (estimated from who beat whom) and, when they showed signal, recent form, head-to-head and score differential. A context feature only enters with positive weight — its direction is known.",
+        "marks what the model weighted: strength (estimated from who beat whom) and, when they showed signal, recent form, head-to-head and score differential. A context feature only enters with positive weight â€” its direction is known.",
     },
     logOdds: {
       titulo: "Where the probability came from (log-odds)",
-      favorece: "+ favors {{a}} · − favors {{b}}",
-      soma: "Sum {{total}} → sigmoid → ",
+      favorece: "+ favors {{a}} Â· âˆ’ favors {{b}}",
+      soma: "Sum {{total}} â†’ sigmoid â†’ ",
       para: " for {{nome}}",
     },
     kanban: {
@@ -1055,9 +1059,9 @@ const en: Traducoes = {
       nenhumNoRecorte: "No upcoming matchup in this range.",
       jogo: "match",
       jogos: "matches",
-      comPrevisao: "· {{contagem}} w/ forecast",
+      comPrevisao: "Â· {{contagem}} w/ forecast",
       rodape:
-        "A matchup without a forecast is one where at least one team never appeared in a decided matchup we collected — in Dota 2 the history comes from OpenDota, in other games from Liquipedia's own ticker.",
+        "A matchup without a forecast is one where at least one team never appeared in a decided matchup we collected â€” in Dota 2 the history comes from OpenDota, in other games from Liquipedia's own ticker.",
       hoje: "Today",
       amanha: "Tomorrow",
       semModeloParaEsteJogo: "no model for this game",
@@ -1067,8 +1071,8 @@ const en: Traducoes = {
       semPrevisao: {
         titulo: "No forecast for this matchup.",
         sufixo:
-          ". The history comes from OpenDota in Dota 2 and from Liquipedia's ticker in other games. A team only gets a strength value after appearing in a decided matchup — collecting more is what fixes it.",
-        partidasColetadas: "{{v}}/{{p}} matches collected · strength {{forca}}",
+          ". The history comes from OpenDota in Dota 2 and from Liquipedia's ticker in other games. A team only gets a strength value after appearing in a decided matchup â€” collecting more is what fixes it.",
+        partidasColetadas: "{{v}}/{{p}} matches collected Â· strength {{forca}}",
         nenhumaPartidaColetada: "no match collected",
       },
     },
@@ -1085,14 +1089,14 @@ const en: Traducoes = {
       descricaoSemDados: "This game's schedule comes from Liquipedia and appears below. ",
       aPrevisaoNao: "The forecast doesn't:",
       descricaoSemDadosSufixo:
-        " it needs matches with a result — in Dota 2 from OpenDota, in other games from Liquipedia's history — and there still isn't enough for this game.",
+        " it needs matches with a result â€” in Dota 2 from OpenDota, in other games from Liquipedia's history â€” and there still isn't enough for this game.",
       campeonato: "Championship",
       todos: "All",
       minPartidas: "Min. matches",
     },
     semModeloAjustado: {
       prefixo:
-        "There's no fitted strength model for this game yet — it needs matches with a result. The schedule is in the ",
+        "There's no fitted strength model for this game yet â€” it needs matches with a result. The schedule is in the ",
       sufixo: " tab.",
     },
     simulador: {
@@ -1102,7 +1106,7 @@ const en: Traducoes = {
       escolhaDoisTimes: "Choose two different teams.",
     },
     rankingOficial: {
-      titulo: "Official ranking — {{fonte}}",
+      titulo: "Official ranking â€” {{fonte}}",
       descricao: "The ranking the scene follows, straight from the source and split by region the way it publishes it. Snapshot from {{data}}.",
       verEm: "see on {{fonte}}",
       regiao: "Region",
@@ -1114,7 +1118,7 @@ const en: Traducoes = {
       aindaIntegrando: {
         prefixo: "This game's official ranking is still being integrated. Meanwhile, the ",
         sufixo:
-          " tab uses the strength the model estimates internally — but it doesn't become a public ranking until there's enough reliable data.",
+          " tab uses the strength the model estimates internally â€” but it doesn't become a public ranking until there's enough reliable data.",
       },
     },
   },
@@ -1125,17 +1129,17 @@ const en: Traducoes = {
       semContato: "No contact",
       deck: "Meta Analytics // Deck 03",
       descricao:
-        "Aggregation of the match record by character. The minimum-matches cutoff exists because a hero with two matches and two wins has a 100% win rate and no statistical meaning — without it, the short tail would lead the ranking.",
-      atualizando: "Updating…",
+        "Aggregation of the match record by character. The minimum-matches cutoff exists because a hero with two matches and two wins has a 100% win rate and no statistical meaning â€” without it, the short tail would lead the ranking.",
+      atualizando: "Updatingâ€¦",
       atualizarMeta: "Refresh meta",
     },
     filtros: {
       minPartidas: "Min. matches",
-      buscarHeroiPlaceholder: "Search for a hero…",
+      buscarHeroiPlaceholder: "Search for a heroâ€¦",
       buscarHeroiAria: "Search for a hero",
     },
     vazioMinimo: "No hero reaches this minimum of matches.",
-    icLabel: "95% CI: {{min}}–{{max}}% · {{partidas}} matches",
+    icLabel: "95% CI: {{min}}â€“{{max}}% Â· {{partidas}} matches",
     kpis: {
       noRecorte: "{{plural}} in view",
       naDimensao: "In the character dimension",
@@ -1155,19 +1159,19 @@ const en: Traducoes = {
       titulo: "Win rate distribution // {{quantidade}} {{plural}}",
       top: "top {{n}}",
       descricao:
-        "Distance to 50%: to the right, more wins than losses; to the left, the opposite. Only heroes that stray from 50% with 95% confidence are included — a high win rate in a handful of matches is left out.",
+        "Distance to 50%: to the right, more wins than losses; to the left, the opposite. Only heroes that stray from 50% with 95% confidence are included â€” a high win rate in a handful of matches is left out.",
       loc: "LOC: {{jogo}}-META // H-01",
       vazioBusca: "No character matches the search.",
       vazioAmostra:
-        "None strays from 50% with 95% confidence in this view — the samples are too small. Raise the minimum matches for a steadier view, or wait for more collection.",
+        "None strays from 50% with 95% confidence in this view â€” the samples are too small. Raise the minimum matches for a steadier view, or wait for more collection.",
       vazioMinimoGenerico: "No {{substantivo}} reaches this minimum of matches.",
       eixo50: "50%",
       acimaDe50Legenda: "Above 50%",
       abaixoDe50Legenda: "Below 50%",
-      comMargemSufixo: "with margin — the rest have too short a sample",
-      escalaSimetrica: "Symmetric scale · ±",
+      comMargemSufixo: "with margin â€” the rest have too short a sample",
+      escalaSimetrica: "Symmetric scale Â· Â±",
       pontos: "points",
-      tooltip: "{{nome}}: {{winrate}} in {{partidas}} matches — 95% CI: {{min}}–{{max}}%",
+      tooltip: "{{nome}}: {{winrate}} in {{partidas}} matches â€” 95% CI: {{min}}â€“{{max}}%",
     },
     matriz: {
       titulo: "Telemetry matrix",
@@ -1177,7 +1181,7 @@ const en: Traducoes = {
       colPartidas: "Matches",
       colVitorias: "Wins",
       colWinrate: "Win rate",
-      paginacaoResumo: "{{n}} heroes · {{min}}-match cutoff",
+      paginacaoResumo: "{{n}} heroes Â· {{min}}-match cutoff",
     },
     ordenacoes: {
       winrate: "Win rate",
@@ -1201,7 +1205,7 @@ const en: Traducoes = {
       semEstatisticaCorpo: "No source has published performance numbers for {{nome}} yet.",
       winrate: "Win rate",
       geral: "OVERALL",
-      icLabel: "95% CI: {{min}}–{{max}}%",
+      icLabel: "95% CI: {{min}}â€“{{max}}%",
       semIntervalo: "no interval",
       partidas: "{{n}} matches",
       taxa: "RATE",
@@ -1237,7 +1241,7 @@ const en: Traducoes = {
       primaria: "Primary",
       secundaria: "Secondary",
       combosTitulo: "Combos",
-      combosDescricao: "Video demos that OP.GG aggregates from YouTube — community content.",
+      combosDescricao: "Video demos that OP.GG aggregates from YouTube â€” community content.",
     },
   },
 
@@ -1248,17 +1252,17 @@ const en: Traducoes = {
       semContato: "No contact",
       deck: "Player Analytics // Deck 04",
       descricaoLol:
-        "Each row aggregates per-game stats (K/D/A, gold, CS) from collected scene matches — the official feed keeps ~2 weeks, so the history grows over time.",
+        "Each row aggregates per-game stats (K/D/A, gold, CS) from collected scene matches â€” the official feed keeps ~2 weeks, so the history grows over time.",
       descricaoOutros:
-        "Each row aggregates the fact by player. Matches where the API anonymizes the participant produce a fact with no player — the KDA is still analyzable, but they don't show up here.",
+        "Each row aggregates the fact by player. Matches where the API anonymizes the participant produce a fact with no player â€” the KDA is still analyzable, but they don't show up here.",
       minJogos: "Min. games",
       minPartidas: "Min. matches",
       todos: "All",
-      atualizando: "Updating…",
+      atualizando: "Updatingâ€¦",
       atualizar: "Refresh",
     },
     controles: {
-      buscarPlaceholder: "Search for a player by nickname…",
+      buscarPlaceholder: "Search for a player by nicknameâ€¦",
       buscarAria: "Search for a player",
     },
     vazioMinimo: "No player reaches this minimum.",
@@ -1290,7 +1294,7 @@ const en: Traducoes = {
       heroiAssinatura: "Signature hero",
       kdaMedio: "Average KDA",
       winrate: "Win rate",
-      partidasVitorias: "{{partidas}} matches · {{vitorias}} wins",
+      partidasVitorias: "{{partidas}} matches Â· {{vitorias}} wins",
     },
     ordenacoes: {
       volume: "Volume",
@@ -1348,7 +1352,7 @@ const en: Traducoes = {
       networkFailed: "No connection to Firebase. Check your internet.",
       popupClosed: "Window closed before finishing sign-in.",
       popupBlocked: "The browser blocked the sign-in window. Allow pop-ups for this site.",
-      popupCancelled: "Sign-in cancelled — only one window at a time.",
+      popupCancelled: "Sign-in cancelled â€” only one window at a time.",
       accountExists:
         "An account with this email already exists, created with another sign-in method (password, Google or GitHub).",
       operationNotAllowed: "This sign-in method hasn't been enabled in Firebase yet.",
@@ -1361,7 +1365,7 @@ const en: Traducoes = {
     chaveIA: {
       titulo: "Your AI key",
       descricao:
-        "Optional. Register your own key — OpenRouter, Anthropic (Claude) or Google (Gemini) — and the AI Assistant starts using it just for your questions, instead of the site's shared key.",
+        "Optional. Register your own key â€” OpenRouter, Anthropic (Claude) or Google (Gemini) â€” and the AI Assistant starts using it just for your questions, instead of the site's shared key.",
       usandoChavePrefixo: "Using your key from",
       trocar: "Change",
       remover: "Remove",
@@ -1371,14 +1375,14 @@ const en: Traducoes = {
       modelo: "Model",
       padraoDoSite: "Site default",
       padraoDoProvedor: "Provider default (current model is balanced)",
-      gratis: " — free",
-      outroDigitarId: "Other — type the ID…",
+      gratis: " â€” free",
+      outroDigitarId: "Other â€” type the IDâ€¦",
       erroListaModelos:
-        "Couldn't load the model list right now — choose \"Other\" and type the ID, or leave it at default.",
+        "Couldn't load the model list right now â€” choose \"Other\" and type the ID, or leave it at default.",
       chaveGratuitaPrefixo: "Free key at",
-      cifradaNoBanco: ". Stays encrypted in the database — never shown in plain text again, not even to you.",
+      cifradaNoBanco: ". Stays encrypted in the database â€” never shown in plain text again, not even to you.",
       semBuscaWeb:
-        " The assistant's web search isn't available with a direct key — only via OpenRouter.",
+        " The assistant's web search isn't available with a direct key â€” only via OpenRouter.",
     },
   },
 
@@ -1409,7 +1413,7 @@ const en: Traducoes = {
     },
     playdbAgora: {
       titulo: "PlayDB right now",
-      descricao: "What the site has collected so far — the same numbers from Overview, in a quick summary.",
+      descricao: "What the site has collected so far â€” the same numbers from Overview, in a quick summary.",
       catalogo: "Catalog",
       jogosMonitorados: "games monitored",
       starSchema: "Star schema",
@@ -1427,7 +1431,7 @@ const en: Traducoes = {
     },
     perguntasAssistente: {
       titulo: "Questions to the AI Assistant",
-      descricao: "The questions you've already asked — only the question text, not the answer.",
+      descricao: "The questions you've already asked â€” only the question text, not the answer.",
       total: "Total",
       perguntas: "questions",
       vazioPrefixo: "No questions yet. Go to the",
@@ -1439,14 +1443,14 @@ const en: Traducoes = {
     jogosFavoritos: {
       titulo: "Favorite games",
       descricao:
-        "Price, active discount and the latest news — the favorite from a game's page (Steam or Xbox) shows up here.",
+        "Price, active discount and the latest news â€” the favorite from a game's page (Steam or Xbox) shows up here.",
       vazioPrefixo: "No favorite games yet. Go to the",
       vazioLink: "Game Catalog",
       vazioSufixo: "and favorite one from its page.",
     },
     timesFavoritos: {
       titulo: "Favorite teams",
-      descricao: "Next scheduled match — the favorite from the Matchup Forecast selector shows up here.",
+      descricao: "Next scheduled match â€” the favorite from the Matchup Forecast selector shows up here.",
       vazioPrefixo: "No favorite teams yet. Go to the",
       vazioLink: "Matchup Forecast",
       vazioSufixo: "and favorite a selected team.",
@@ -1465,7 +1469,7 @@ const en: Traducoes = {
   },
 
   admin: {
-    subtitulo: "PlayDB control center — monitoring, metrics and live status.",
+    subtitulo: "PlayDB control center â€” monitoring, metrics and live status.",
     status: {
       ok: "System operational",
       atencao: "System needs attention",
@@ -1473,7 +1477,7 @@ const en: Traducoes = {
     },
     cabecalho: {
       atualizadoEm: "Updated {{quando}}",
-      atualizando: "Updating…",
+      atualizando: "Updatingâ€¦",
       atualizar: "Refresh",
     },
     recurso: {
@@ -1491,7 +1495,7 @@ const en: Traducoes = {
     },
     servicos: {
       titulo: "Service status",
-      descricao: "When each source last delivered data, against its expected cadence. This system does not measure per-API latency — only the database, measured right now.",
+      descricao: "When each source last delivered data, against its expected cadence. This system does not measure per-API latency â€” only the database, measured right now.",
       fonte: "Source",
       status: "Status",
       ultimaColeta: "Last collection",
@@ -1507,7 +1511,7 @@ const en: Traducoes = {
       aCadaDias: "every {{n}}d",
       bancoLatencia: "Database: {{ms}}ms",
       bancoSemResposta: "Database not responding",
-      muitasParadas: "{{n}} of {{total}} sources stopped at once — this usually means the collection scheduler is off, not that third-party APIs are down.",
+      muitasParadas: "{{n}} of {{total}} sources stopped at once â€” this usually means the collection scheduler is off, not that third-party APIs are down.",
       verTodas: "Show all {{n}} sources",
     },
     alertas: {
@@ -1576,13 +1580,13 @@ const en: Traducoes = {
       noPeriodo: "In the period:",
       acessos: "{{n}} visits",
       telemetriaPropria: "In-house telemetry",
-      detalheTooltip: "{{acessos}} visits · {{visitantes}} visitors · {{buscas}} searches",
+      detalheTooltip: "{{acessos}} visits Â· {{visitantes}} visitors Â· {{buscas}} searches",
     },
     tabela: {
       ontem: "Yesterday",
       variacao: "Change",
       descricao: "Time slices from first-party telemetry.",
-      notaVariacao: "Change compares today with the SAME window yesterday — comparing a day in progress with a full day would show a drop every morning.",
+      notaVariacao: "Change compares today with the SAME window yesterday â€” comparing a day in progress with a full day would show a drop every morning.",
       titulo: "Visits, visitors and searches by period",
       periodo: "Period",
       acessos: "Visits",
@@ -1600,7 +1604,7 @@ const en: Traducoes = {
     },
     contas: {
       titulo: "Accounts",
-      descricao: "Name and creation date — no email, to respect data privacy.",
+      descricao: "Name and creation date â€” no email, to respect data privacy.",
       total: "{{n}} accounts",
       vazio: "No account created yet.",
       semNome: "No name",
@@ -1618,7 +1622,7 @@ const en: Traducoes = {
       falhas: "Failures",
       ultimoAppid: "Last appid processed: {{appid}}",
       titulo: "Steam Catalog",
-      descricao: "Progress of the full Steam index (GetAppList) — a persisted checkpoint, not a raw row count.",
+      descricao: "Progress of the full Steam index (GetAppList) â€” a persisted checkpoint, not a raw row count.",
       appsIndexados: "{{contagem}} apps indexed",
       semDado: "Sync hasn't run yet.",
       processados: "{{contagem}} processed",
@@ -1641,7 +1645,7 @@ const en: Traducoes = {
       deckLabel: "ML // Deck 07",
       rotuloPrefixo: "The label wasn't hand-annotated: it's the",
       rotuloNegrito: "author's own thumbs-up",
-      rotuloMeio: "). The model learns the relationship between the written text and the vote of whoever wrote it — trained on",
+      rotuloMeio: "). The model learns the relationship between the written text and the vote of whoever wrote it â€” trained on",
       rotuloSufixo: "{{n}} reviews in {{idioma}}, from {{jogos}} games.",
       modeloLabel: "Model:",
     },
@@ -1657,9 +1661,9 @@ const en: Traducoes = {
     },
     buscaJogo: {
       buscandoAvaliacoes: "fetching reviews",
-      placeholder: "Search any Steam game by name…",
+      placeholder: "Search any Steam game by nameâ€¦",
       ariaBuscar: "Search game",
-      buscandoNaSteam: "searching Steam…",
+      buscandoNaSteam: "searching Steamâ€¦",
       digiteDoisCaracteres: "Type at least two characters to search the Steam catalog.",
       nenhumJogo: "No Steam game matches this search.",
     },
@@ -1671,37 +1675,37 @@ const en: Traducoes = {
       nasAvaliacoesColetadas: "Among collected reviews",
       comTexto: "{{positivas}} of {{avaliacoes}} with text",
       nenhumaColetada: "none collected",
-      precoJogadoresAgora: "Price · players now",
+      precoJogadoresAgora: "Price Â· players now",
       simultaneos: "{{n}} concurrent",
     },
     resumoIA: {
       titulo: "AI Summary",
       semResumo:
-        "No AI summary for this game yet — missing a configured Groq key, enough reviews to synthesize, or the scheduler's next round hasn't reached it yet.",
+        "No AI summary for this game yet â€” missing a configured Groq key, enough reviews to synthesize, or the scheduler's next round hasn't reached it yet.",
       descricao: "What the community is saying, synthesized by AI from a sample of the reviews.",
       via: "via {{modelo}}",
       ia: "AI",
-      gerado: "generated {{tempo}} · {{n}} reviews in the sample",
+      gerado: "generated {{tempo}} Â· {{n}} reviews in the sample",
       oQueAgradou: "What people liked",
       oQueIncomodou: "What bothered people",
     },
     classificador: {
       ariaTexto: "Review text",
-      placeholder: "Write or paste a review in English…",
+      placeholder: "Write or paste a review in Englishâ€¦",
       exemplo: "Example {{n}}",
       escrevaTresCaracteres: "Write at least three characters.",
       probabilidadeRecomendacao: "Recommendation probability",
       positiva: "Positive",
       negativa: "Negative",
       textoCurto:
-        "Text shorter than the minimum used in training — the answer still comes out, but it's worth less: the model never saw phrases this short.",
+        "Text shorter than the minimum used in training â€” the answer still comes out, but it's worth less: the model never saw phrases this short.",
     },
     cartaoAvaliacao: {
       recomenda: "recommends",
       naoRecomenda: "doesn't recommend",
       modelo: "model {{pct}}",
-      errou: "· wrong",
-      horas: " · {{n}} h",
+      errou: "Â· wrong",
+      horas: " Â· {{n}} h",
       mostrarMenos: "show less",
       lerTudo: "read all",
     },
@@ -1727,7 +1731,7 @@ const en: Traducoes = {
       descricao: "Percentage of positive reviews by publication day. Counted on the real label.",
       dias: "{{n}} days",
       soHaDias:
-        "There's only {{n}} day with a published review for this game — the series takes shape as collection grows.",
+        "There's only {{n}} day with a published review for this game â€” the series takes shape as collection grows.",
       mediaDoPeriodo: "Period average:",
       deAvaliacoes: "{{pct}} of {{n}} reviews",
     },
@@ -1740,7 +1744,7 @@ const en: Traducoes = {
         "Aspects with fewer than {{n}} reviews appear dimmed: with three mentions, one of them shifts the percentage by 33 points. And this",
       notaNegrito: "is not",
       notaSufixo:
-        "aspect-based sentiment analysis — it's a keyword-list filter over the real label, so irony isn't detected and a review that mentions two themes counts for both.",
+        "aspect-based sentiment analysis â€” it's a keyword-list filter over the real label, so irony isn't detected and a review that mentions two themes counts for both.",
     },
     avaliacoes: {
       tituloComJogo: "Reviews of {{jogo}}",
@@ -1751,7 +1755,7 @@ const en: Traducoes = {
       vazioGeral: "No review with text for this game.",
       resumoPaginacao: "{{fatia}} of {{total}}",
       notaPrefixo:
-        "The error filter exists so the screen doesn't turn into a brochure: it's where you can see what the model hasn't learned — irony, a review mixing languages, praise written with profanity. Only reviews in {{idioma}} show up here, which is the language the model was trained on.",
+        "The error filter exists so the screen doesn't turn into a brochure: it's where you can see what the model hasn't learned â€” irony, a review mixing languages, praise written with profanity. Only reviews in {{idioma}} show up here, which is the language the model was trained on.",
     },
     recepcaoPorJogo: {
       titulo: "Reception by game",
@@ -1780,7 +1784,7 @@ const en: Traducoes = {
       prefixo: "Set ",
       meio: " in ",
       sufixo:
-        " and restart the API. The rest of the project works without it — the assistant is the only part that depends on an external provider.",
+        " and restart the API. The rest of the project works without it â€” the assistant is the only part that depends on an external provider.",
     },
     cabecalho: {
       abrirHistorico: "Open history",
@@ -1791,7 +1795,7 @@ const en: Traducoes = {
     main: {
       titulo: "Ask your data",
       descricao:
-        "Talk to the PlayDB assistant and discover real insights — from our database and, when the question names a game, from the Steam store on the spot.",
+        "Talk to the PlayDB assistant and discover real insights â€” from our database and, when the question names a game, from the Steam store on the spot.",
     },
     erro: {
       titulo: "Couldn't analyze the data",
@@ -1807,23 +1811,23 @@ const en: Traducoes = {
     resposta: {
       label: "Answer",
       suaChave: "Your key",
-      tokens: "{{entrada}} → {{saida}} tokens",
+      tokens: "{{entrada}} â†’ {{saida}} tokens",
       redigidoPrefixo: "Written by",
       redigidoSufixo:
-        "from the context alongside. If a number doesn't appear in the context, it shouldn't appear in the answer — check it.",
+        "from the context alongside. If a number doesn't appear in the context, it shouldn't appear in the answer â€” check it.",
       fontesWeb: "Web sources (the database didn't have the answer)",
     },
     jogoIdentificado: {
       titulo: "Game identified",
       descricao:
-        "Looked up right now on the Steam store and IsThereAnyDeal — works even for a game outside our catalog.",
+        "Looked up right now on the Steam store and IsThereAnyDeal â€” works even for a game outside our catalog.",
     },
     recomendados: {
       titulo: "Recommended games",
       descricaoLoja:
-        "Fetched from the Steam store right now, by tag and online mode — not from our catalog. Order: who has the most people playing at this instant.",
+        "Fetched from the Steam store right now, by tag and online mode â€” not from our catalog. Order: who has the most people playing at this instant.",
       descricaoCatalogo:
-        "Chosen by the system from the catalog — by rating and popularity right now, not by the model.",
+        "Chosen by the system from the catalog â€” by rating and popularity right now, not by the model.",
     },
     continuarExplorando: "Keep exploring",
     dica: {
@@ -1852,7 +1856,7 @@ const en: Traducoes = {
         "The context comes back with the answer and shows up alongside it. Any invented number is visible right away.",
       rodapeParte1:
         "The first attempt was to give the model tools and let it query whatever it needed. OpenRouter's free models ignore",
-      rodapeParte2: "— and even ignore",
+      rodapeParte2: "â€” and even ignore",
       rodapeParte3:
         ". Asked how many Steam games were being monitored, one of them answered",
       rodapeParte4:
@@ -1873,7 +1877,7 @@ const en: Traducoes = {
       buscarAria: "Search history",
       vazioBusca: "No question matches this term.",
       vazioGeral:
-        "Your questions show up here, tied to your account — only the question itself, not the whole conversation.",
+        "Your questions show up here, tied to your account â€” only the question itself, not the whole conversation.",
       limpar: "Clear history",
     },
     acoes: {
@@ -1911,7 +1915,7 @@ const en: Traducoes = {
       abrir: "open",
       jaCustouPrefixo: "Has cost as low as",
       comData: " ({{data}})",
-      sufixoFinal: " — the lowest price on record (IsThereAnyDeal).",
+      sufixoFinal: " â€” the lowest price on record (IsThereAnyDeal).",
       verFichaCompleta: "View full page",
       paginaNaSteam: "Steam page",
     },
@@ -1925,7 +1929,7 @@ const en: Traducoes = {
       consultamosBancoDetalhe: "{{n}} lines of context, via hand-written SQL",
       consultamosLoja: "We queried the store just now",
       modeloRedigiu: "The model wrote the answer",
-      modeloRedigiuTokens: " · {{n}} context tokens",
+      modeloRedigiuTokens: " Â· {{n}} context tokens",
       devolvemos: "We returned the context alongside it",
       devolvemosDetalhe: "every number in the answer can be checked right here on the screen",
     },
@@ -1934,7 +1938,7 @@ const en: Traducoes = {
       placeholder: "E.g.: which hero has the best win rate?",
       dadosDisponiveis: "Data available",
       fontes: "{{n}} sources",
-      analisando: "Analyzing…",
+      analisando: "Analyzingâ€¦",
       analisar: "Analyze",
       sugestoesTitulo: "Suggestions",
     },
@@ -1971,7 +1975,7 @@ const en: Traducoes = {
     painelContexto: {
       contextoDaResposta: "Context of the answer",
       dadosDisponiveis: "Data available",
-      linhasEFonte: "{{n}} lines · {{fonte}}",
+      linhasEFonte: "{{n}} lines Â· {{fonte}}",
       jogosDaSteam: "Steam games",
       noCatalogo: "{{n}} in the catalog",
       partidas: "Matches",
@@ -1991,10 +1995,10 @@ const en: Traducoes = {
       classificacaoPrefixo: "Classification of the",
       classificacaoNegrito: "context",
       classificacaoSufixo:
-        ", not of the writing. The provider doesn't return a confidence score — what can be measured here is how much real data backed the answer.",
+        ", not of the writing. The provider doesn't return a confidence score â€” what can be measured here is how much real data backed the answer.",
     },
     processando: {
-      titulo: "Analyzing your data…",
+      titulo: "Analyzing your dataâ€¦",
       etapa1: "Question sent",
       etapa1Detalhe: "POST /api/assistente/perguntar",
       etapa2: "Blocks chosen",
@@ -2003,7 +2007,7 @@ const en: Traducoes = {
       etapa3Detalhe: "hand-written SQL",
       etapa4: "Answer written",
       etapa4Detalhe: "external provider",
-      rodape: "The context comes out of the database in milliseconds — what takes time is the provider's answer.",
+      rodape: "The context comes out of the database in milliseconds â€” what takes time is the provider's answer.",
     },
     statusApi: {
       titulo: "API status",
@@ -2012,12 +2016,12 @@ const en: Traducoes = {
       operandoNormalmente: "Operating normally",
       comFalhas: "Recent failures",
       ultimaChamada: "last call: {{tempo}}",
-      okDeTotal: "{{sucessos}}/{{total}} ok · recent calls",
+      okDeTotal: "{{sucessos}}/{{total}} ok Â· recent calls",
       tooltipOk: "ok",
       tooltipRateLimited: "rate-limited (429)",
       tooltipErro: "error",
       tooltipErroComStatus: "error {{status}}",
-      tooltipDetalhe: " · {{tempo}} · {{duracao}} ms",
+      tooltipDetalhe: " Â· {{tempo}} Â· {{duracao}} ms",
       rodapeRateLimited:
         "OpenRouter's free model has a quota shared among everyone using the key without credit (50 questions/day, 20/min). Try again in a moment.",
     },
@@ -2025,3 +2029,4 @@ const en: Traducoes = {
 };
 
 export default en;
+

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Fonte de verdade das traducoes: portugues, o idioma nativo do projeto.
  *
  * `en.ts` e `es.ts` sao tipados como `Traducoes` (o `typeof` deste objeto) -
@@ -612,7 +612,7 @@ const pt = {
       porDono: "por dono, no total",
       recomendacoesNaLoja: "Recomendações na loja",
       dlc: "{{contagem}} DLC",
-      siteOficial: "site oficial ↗",
+      siteOficial: "site oficial â†—",
       oQueComunidadeMarca: "O que a comunidade marca",
       rodape: "{{nome}} · Steam Store API + SteamSpy",
       atualizada: " · atualizada {{tempo}}",
@@ -709,6 +709,10 @@ const pt = {
     categoria: "Categoria",
     todasCategorias: "Todas as categorias",
     limparPrecoMaximo: "Limpar preço máximo",
+    perfil: "Perfil do jogo",
+    todosPerfis: "Todos os perfis",
+    grandesTitulos: "Grandes títulos",
+    maisRelevantes: "Mais relevantes",
     ordenarPor: "Ordenar por",
     ordemAlfabetica: "Ordem alfabética",
     maiorDesconto: "Maior desconto",
@@ -809,7 +813,7 @@ const pt = {
       notaDaLoja: "Nota da loja",
       microsoftStore: "MICROSOFT STORE",
       semAvaliacoesNaLoja: "sem avaliações na loja",
-      avaliacoesUltimos7Dias: "{{contagem}} avaliações · ★ {{nota}} nos últimos 7 dias",
+      avaliacoesUltimos7Dias: "{{contagem}} avaliações · â˜… {{nota}} nos últimos 7 dias",
       avaliacoesTotal: "{{contagem}} avaliações",
     },
     sobre: "Sobre",
@@ -1047,8 +1051,8 @@ const pt = {
     },
     logOdds: {
       titulo: "De onde saiu a probabilidade (log-odds)",
-      favorece: "+ favorece {{a}} · − favorece {{b}}",
-      soma: "Soma {{total}} → sigmoide → ",
+      favorece: "+ favorece {{a}} · âˆ’ favorece {{b}}",
+      soma: "Soma {{total}} â†’ sigmoide â†’ ",
       para: " para {{nome}}",
     },
     kanban: {
@@ -1725,7 +1729,7 @@ const pt = {
       amostraInsuficiente: "amostra insuficiente",
       avaliacoesCitam: "{{n}} avaliações citam",
       rocAuc: "ROC-AUC do modelo",
-      ordenacao: "ORDENAÇÃO",
+      ordenacao: "ORDENAÇÃƒO",
       balanceada: "balanceada {{pct}}",
     },
     tendencia: {
@@ -1813,7 +1817,7 @@ const pt = {
     resposta: {
       label: "Resposta",
       suaChave: "Sua chave",
-      tokens: "{{entrada}} → {{saida}} tokens",
+      tokens: "{{entrada}} â†’ {{saida}} tokens",
       redigidoPrefixo: "Redigido por",
       redigidoSufixo:
         "a partir do contexto ao lado. Se um número não aparece no contexto, ele não deveria aparecer na resposta — confira.",
@@ -2032,3 +2036,11 @@ const pt = {
 
 export default pt;
 export type Traducoes = typeof pt;
+
+
+
+
+
+
+
+
