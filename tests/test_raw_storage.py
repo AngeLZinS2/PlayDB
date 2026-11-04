@@ -23,8 +23,9 @@ def _registro(app_id: int = 570) -> RawRecord:
 
 def test_salva_com_envelope_auto_descritivo(tmp_path):
     storage = RawStorage(tmp_path, registrar_no_banco=False)
-    caminho = storage.salvar(_registro())
+    caminho, gravado = storage.salvar(_registro())
 
+    assert gravado is True
     assert caminho.exists()
     assert caminho.parent == tmp_path / "steam" / "appdetails" / "2026-09-02"
     # Nome de arquivo valido no Windows (sem ":" do ISO 8601).
@@ -34,6 +35,28 @@ def test_salva_com_envelope_auto_descritivo(tmp_path):
     assert envelope["fonte"] == "steam"
     assert envelope["identificador"] == "570"
     assert envelope["payload"]["570"]["data"]["name"] == "Dota 2"
+
+
+def test_deduplicacao_por_hash_retorna_gravado_false(tmp_path):
+    """Quando o payload é idêntico ao anterior, não grava arquivo novo e retorna gravado=False."""
+    storage = RawStorage(tmp_path, registrar_no_banco=False)
+    reg1 = _registro()
+    caminho1, gravado1 = storage.salvar(reg1)
+    assert gravado1 is True
+    assert caminho1.exists()
+
+    # Segunda coleta com timestamp diferente mas mesmo payload
+    reg2 = RawRecord(
+        fonte=reg1.fonte,
+        endpoint=reg1.endpoint,
+        identificador=reg1.identificador,
+        payload=reg1.payload,
+        coletado_em=datetime(2026, 9, 2, 15, 0, 0, tzinfo=timezone.utc),
+    )
+    caminho2, gravado2 = storage.salvar(reg2)
+    assert gravado2 is False
+    assert caminho2 == caminho1
+    assert len(list(tmp_path.rglob("*.json"))) == 1
 
 
 def test_releitura_reconstroi_o_raw_record(tmp_path):
