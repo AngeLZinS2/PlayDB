@@ -1259,7 +1259,26 @@ export function PrevisaoConfrontoPagina({
           {rankingOficial.data && regiaoRanking ? (
           <Painel
             icone="social_leaderboard"
-            titulo={t("previsao.rankingOficial.titulo", { fonte: rankingOficial.data.fonte })}
+            titulo={
+              <span className="inline-flex flex-wrap items-center gap-space-sm">
+                <span>{t("previsao.rankingOficial.titulo", { fonte: rankingOficial.data.fonte })}</span>
+                {(() => {
+                  const diasDesatualizado = Math.floor(
+                    (Date.now() - new Date(rankingOficial.data.data_referencia).getTime()) / 86400000
+                  );
+                  if (diasDesatualizado > 7) {
+                    const partes = rankingOficial.data.data_referencia.split("-");
+                    const rotuloData = partes.length === 3 ? `${partes[2]}/${partes[1]}` : fmtDataCurta(rankingOficial.data.data_referencia);
+                    return (
+                      <Selo cor="negativo" className="normal-case">
+                        {`Dados de ${rotuloData} (desatualizado há ${diasDesatualizado} dias)`}
+                      </Selo>
+                    );
+                  }
+                  return null;
+                })()}
+              </span>
+            }
             descricao={t("previsao.rankingOficial.descricao", {
               data: fmtDataCurta(rankingOficial.data.data_referencia),
             })}

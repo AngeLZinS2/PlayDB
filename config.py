@@ -132,7 +132,7 @@ class Settings(BaseSettings):
     #: UA generico e motivo declarado de bloqueio nos termos de uso deles.
     liquipedia_user_agent: str = (
         "GamingAnalyticsTCC/0.1 (projeto academico; "
-        "https://github.com/ - contato no repositorio)"
+        "https://github.com/AngeLZinS2/TCC-Game_Analytics - angelo.neri@playdb.info)"
     )
 
     # --- Liquipedia API v3 (api.liquipedia.net/api) - acesso de parceiro,
@@ -458,6 +458,14 @@ class Settings(BaseSettings):
     #: DLTV recalcula a cada resultado; uma pagina por dia da a serie
     #: point-in-time que a validacao walk-forward precisa.
     agendador_dltv_minutos: int = Field(default=1440, ge=60)
+
+    #: Maximo de tentativas de coleta do DLTV por dia. Evita martelar o servico
+    #: quando houver desafio anti-bot ou indisponibilidade prolongada.
+    dltv_max_tentativas_diarias: int = Field(default=4, ge=1)
+
+    #: Caminho do arquivo onde o coletor DLTV persiste o estado do disjuntor e contador diario.
+    #: Permite que o estado sobreviva a reinicios do agendador e seja inspecionado pelo monitor.
+    dltv_estado_caminho: str = "/app/data/dltv_estado.json"
 
     # --- Assistente (OpenRouter) ---
     #: Sem chave, o endpoint do assistente responde 503 com a instrucao. E um
