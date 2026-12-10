@@ -547,6 +547,11 @@ class PromocaoSteam(Base):
             "uq_promocao_ativa_app_pais", "app_id", "pais",
             unique=True, postgresql_where=text("ativa"),
         ),
+        Index(
+            "ix_steam_promocoes_ativa_pais_desconto", "pais",
+            text("desconto_percentual DESC"),
+            postgresql_where=text("ativa"),
+        ),
     )
 
 

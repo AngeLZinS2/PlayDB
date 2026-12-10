@@ -9,8 +9,8 @@ from sqlalchemy.dialects import postgresql
 import agendador
 from services.collectors.base import CollectionResult
 from services.collectors.steam_collector import SteamCollector
-from services.etl.load_steam import _upsert_jogos, _upsert_snapshots
-from services.etl.transform_steam import JogoSteam, ResultadoSteam, SnapshotSteam
+from services.etl.load_steam import _upsert_jogos, _upsert_noticias, _upsert_snapshots
+from services.etl.transform_steam import JogoSteam, NoticiaSteam, ResultadoSteam, SnapshotSteam
 
 
 @pytest.mark.parametrize("tipo", ["jogos", "snapshots"])
@@ -31,6 +31,20 @@ def test_carga_grande_respeita_limite_real_de_parametros(tipo):
         assert len(compilado.params) <= 65535
         ids.extend(v for k, v in compilado.params.items() if k.startswith("app_id_m"))
     assert sorted(ids) == list(range(6000))
+
+
+def test_noticia_sem_ficha_na_rodada_exige_jogo_no_banco():
+    resultado = ResultadoSteam(noticias=[
+        NoticiaSteam(app_id=570, gid="1", titulo="Jogo conhecido"),
+        NoticiaSteam(app_id=5493090, gid="2", titulo="Sem jogo cadastrado"),
+    ])
+    sessao = Mock()
+    sessao.scalars.return_value = iter([570])
+
+    assert _upsert_noticias(sessao, resultado) == 1
+    sessao.execute.assert_called_once()
+    stmt = sessao.execute.call_args.args[0].compile(dialect=postgresql.dialect())
+    assert stmt.params["app_id_m0"] == 570
 
 
 def test_resumo_expira_eventos_e_conta_excecoes(monkeypatch):

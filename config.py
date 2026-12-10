@@ -257,7 +257,7 @@ class Settings(BaseSettings):
     #: o mes novo com folga e custa 2 chamadas ao GitHub (listar + baixar) - o
     #: repo aceita 60/hora sem autenticacao. O backfill dos meses anteriores e
     #: `cli.py collect valve-standings --todos`, feito uma vez.
-    agendador_ranking_minutos: int = Field(default=10080, ge=60)
+    agendador_ranking_minutos: int = Field(default=4320, ge=60)
 
     #: Quantas partidas pedir por rodada do agendador.
     agendador_opendota_limite: int = Field(default=100, ge=1, le=500)
@@ -376,7 +376,7 @@ class Settings(BaseSettings):
     #: Intervalo do snapshot do rating de equipes do vlr.gg, o prior do modelo
     #: de Valorant. Semanal: o vlr.gg reajusta o rating ~toda semana, e guardar
     #: um snapshot por semana ja da a serie que a validacao point-in-time usa.
-    agendador_vlr_rankings_minutos: int = Field(default=10080, ge=1440)
+    agendador_vlr_rankings_minutos: int = Field(default=4320, ge=1440)
 
     #: Intervalo da raspagem do detalhe por mapa/jogador das partidas de
     #: Valorant do vlr.gg. A cada 20 min: a fila normal (partida decidida sem
@@ -395,7 +395,7 @@ class Settings(BaseSettings):
     #: Intervalo do snapshot de cenario de LoL (classificacao por split +
     #: elencos, via `getStandings`/`getTeams` da API oficial). Dado estavel:
     #: a tabela do split muda no maximo uma vez por dia de jogo. 12h.
-    agendador_lolesports_cenario_minutos: int = Field(default=720, ge=60)
+    agendador_lolesports_cenario_minutos: int = Field(default=4320, ge=60)
 
     #: Intervalo entre reajustes da previsao de confronto, em minutos.
     #:
@@ -442,22 +442,22 @@ class Settings(BaseSettings):
     #: Intervalo do ranking oficial de R6 (SI Points da Ubisoft), em minutos.
     #: Semanal: os pontos so mudam depois de um Major/Kickoff (~mensal), e um
     #: snapshot por semana ja da a serie point-in-time.
-    agendador_ubi_r6_minutos: int = Field(default=10080, ge=60)
+    agendador_ubi_r6_minutos: int = Field(default=4320, ge=60)
 
     #: Intervalo da classificacao do OWCS (Liquipedia), em minutos. Diario: um
     #: Stage roda ~duas semanas e a tabela muda a cada dia de jogo; fora de
     #: temporada nao ha o que coletar, entao rodar de novo custa pouco.
-    agendador_owcs_minutos: int = Field(default=1440, ge=60)
+    agendador_owcs_minutos: int = Field(default=4320, ge=60)
 
     #: Intervalo do leaderboard da RLCS (blast.tv), em minutos. Diario: os
     #: pontos so mudam durante um Major (poucas janelas por temporada), mas
     #: uma pagina por regiao por dia e barato.
-    agendador_rlcs_minutos: int = Field(default=1440, ge=60)
+    agendador_rlcs_minutos: int = Field(default=4320, ge=60)
 
     #: Intervalo do ranking mundial de Dota 2 (DLTV), em minutos. Diario: o
     #: DLTV recalcula a cada resultado; uma pagina por dia da a serie
     #: point-in-time que a validacao walk-forward precisa.
-    agendador_dltv_minutos: int = Field(default=1440, ge=60)
+    agendador_dltv_minutos: int = Field(default=4320, ge=60)
 
     #: Maximo de tentativas de coleta do DLTV por dia. Evita martelar o servico
     #: quando houver desafio anti-bot ou indisponibilidade prolongada.

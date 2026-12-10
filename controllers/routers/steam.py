@@ -534,7 +534,7 @@ def detalhar_jogo(app_id: int, sessao: Session = Depends(get_db)) -> DetalheJogo
     # `menor_historico` acima, que sao cross-loja via ITAD e nao mudam aqui.
     promocao = sessao.scalar(
         select(PromocaoSteam).where(
-            PromocaoSteam.app_id == app_id, PromocaoSteam.ativa.is_(True)
+            PromocaoSteam.app_id == app_id, PromocaoSteam.ativa == True  # noqa: E712
         )
     )
     promocao_ativa = (
@@ -585,7 +585,7 @@ def detalhar_jogo(app_id: int, sessao: Session = Depends(get_db)) -> DetalheJogo
                 .join(DimJogoSteam, DimJogoSteam.app_id == PromocaoSteam.app_id)
                 .where(
                     PromocaoSteam.app_id.in_(jogo.dlc_ids),
-                    PromocaoSteam.ativa.is_(True),
+                    PromocaoSteam.ativa == True,  # noqa: E712
                 )
                 .order_by(desc(PromocaoSteam.desconto_percentual))
             )

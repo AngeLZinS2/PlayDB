@@ -97,7 +97,7 @@ def _processar_app(
         select(PromocaoSteam).where(
             PromocaoSteam.app_id == app_id,
             PromocaoSteam.pais == pais,
-            PromocaoSteam.ativa.is_(True),
+            PromocaoSteam.ativa == True,  # noqa: E712
         )
     )
 

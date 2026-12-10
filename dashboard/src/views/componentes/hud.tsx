@@ -238,29 +238,29 @@ export function KpiHud({
         aria-hidden
       />
 
-      <div className="flex items-center justify-between font-label-caps text-label-caps text-outline">
-        <div className="flex items-center gap-space-xs">
-          <span className={`h-2 w-2 rounded ${cor.ponto}`} aria-hidden />
-          <span>{etiqueta}</span>
+      <div className="flex items-center justify-between gap-space-xs font-label-caps text-label-caps text-outline">
+        <div className="flex min-w-0 items-center gap-space-xs">
+          <span className={`h-2 w-2 shrink-0 rounded ${cor.ponto}`} aria-hidden />
+          <span className="truncate">{etiqueta}</span>
         </div>
         {canto && (
-          <span className={`font-title-code text-title-code ${cor.texto}`}>{canto}</span>
+          <span className={`shrink-0 whitespace-nowrap font-title-code text-title-code ${cor.texto}`}>{canto}</span>
         )}
       </div>
 
-      <div className="mt-space-md flex items-baseline justify-between gap-space-sm">
-        <div className="flex min-w-0 flex-col">
+      <div className="mt-space-md flex items-end justify-between gap-space-sm">
+        <div className="flex min-w-0 flex-1 flex-col">
           <span
-            className={`font-headline-kpi ${tamanhoValor} tracking-tight tabular-nums ${cor.texto}`}
+            className={`whitespace-nowrap font-headline-kpi ${tamanhoValor} tracking-tight tabular-nums ${cor.texto}`}
           >
             {valorExibido}
           </span>
-          <span className="font-title-code text-title-code text-on-surface-variant">
+          <span className="font-title-code text-title-code leading-snug text-on-surface-variant">
             {rotulo}
           </span>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end">
+        <div className="flex max-w-[46%] shrink-0 flex-col items-end text-right">
           {variacao === null || variacao === undefined ? (
             // Sem segunda coleta nao existe variacao. O desenho reserva o
             // espaco, entao ele fica ocupado por um travessao em vez de sumir e
@@ -283,7 +283,7 @@ export function KpiHud({
             </div>
           )}
           {notaVariacao && (
-            <span className="mt-1 font-label-caps text-label-caps text-outline">
+            <span className="mt-1 font-label-caps text-label-caps leading-tight text-outline">
               {notaVariacao}
             </span>
           )}

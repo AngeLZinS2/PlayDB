@@ -231,7 +231,7 @@ def carregar(
         with session_scope() as sessao:
             ativas = sessao.scalars(
                 select(PromocaoSteam).where(
-                    PromocaoSteam.ativa.is_(True),
+                    PromocaoSteam.ativa == True,  # noqa: E712
                     PromocaoSteam.pais == pais,
                 )
             )

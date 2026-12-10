@@ -145,7 +145,7 @@ export function BarraSuperior() {
   const online = saude.data?.status === "ok";
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center gap-space-base border-b border-outline-variant/30 bg-surface-container-lowest/95 px-space-base backdrop-blur-md md:px-space-lg ">
+    <header className="fixed left-0 right-0 top-0 z-50 flex h-16 items-center gap-space-sm border-b border-outline-variant/30 bg-surface-container-lowest/95 px-space-base backdrop-blur-md md:gap-space-base md:px-space-lg">
       {/* Marca e fileira de Ã­cones: sÃ³ atÃ© `lg` (no desktop, o trilho lateral). */}
       <Link to="/painel" className="flex shrink-0 items-center gap-space-sm">
         <img src="/logo-icone.png" alt="" className="h-6 w-6 object-contain" />
@@ -154,9 +154,9 @@ export function BarraSuperior() {
         </span>
       </Link>
 
-      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 hidden" aria-hidden />
+      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 md:block" aria-hidden />
 
-      <nav className="flex min-w-0 items-center gap-space-xxs overflow-hidden">
+      <nav className="hidden items-center gap-space-xxs md:flex">
         {NAVEGACAO.map((item) => (
           <ItemNav key={item.chave} item={item} />
         ))}
@@ -170,16 +170,16 @@ export function BarraSuperior() {
         </a>
       </nav>
 
-      <span className="hidden h-6 w-px shrink-0 bg-outline-variant/40 hidden" aria-hidden />
+      <span className="h-4 w-px shrink-0 bg-outline-variant/40 md:h-6" aria-hidden />
 
-      <div className="flex min-w-0 shrink-0 items-center gap-space-sm">
-        <Icone nome="chevron_right" className="hidden text-[18px] text-outline hidden" />
+      <div className="flex min-w-0 flex-1 items-center gap-space-sm md:flex-initial">
+        <Icone nome="chevron_right" className="hidden text-[18px] text-outline md:inline-block" />
         <span className="truncate font-title-code text-title-code uppercase tracking-wider text-on-surface-variant">
           {titulo}
         </span>
       </div>
 
-      <div className="ml-auto flex shrink-0 items-center gap-space-sm lg:ml-0">
+      <div className="ml-auto flex shrink-0 items-center gap-space-xs sm:gap-space-sm">
         <SeletorIdioma compacto />
 
         <a

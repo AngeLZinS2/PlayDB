@@ -153,7 +153,7 @@ export function VisaoGeralPagina() {
             </span>
           </div>
 
-          <p className="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+          <p className="flex flex-wrap items-center gap-x-space-xs gap-y-0.5 font-body-sm text-body-sm text-on-surface-variant">
             <Icone nome="update" className="text-[15px] text-primary" />
             {t("painel.ultimaSincronizacao")}{" "}
             <span className="font-title-code text-title-code text-on-surface">
@@ -164,14 +164,14 @@ export function VisaoGeralPagina() {
         </div>
 
         <div className="flex flex-wrap items-center gap-space-sm">
-          <div className="flex items-center rounded bg-surface-container-low p-space-xxs shadow-sm">
+          <div className="flex min-w-0 max-w-full items-center rounded bg-surface-container-low p-space-xxs shadow-sm">
             {PERIODOS.map((opcao) => (
               <button
                 key={opcao.chave}
                 type="button"
                 aria-pressed={periodo === opcao.valor}
                 onClick={() => setPeriodo(opcao.valor)}
-                className={`rounded px-space-sm py-space-xs font-title-code text-title-code transition-colors ${
+                className={`whitespace-nowrap rounded px-2 py-1.5 font-title-code text-[12px] transition-colors sm:px-space-sm sm:py-space-xs sm:text-title-code ${
                   periodo === opcao.valor
                     ? "bg-surface-container-high text-primary shadow-sm"
                     : "text-on-surface-variant hover:text-on-surface"

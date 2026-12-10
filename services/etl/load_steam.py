@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timezone
 
-from sqlalchemy import func, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -23,7 +23,7 @@ from models.models import (
     NoticiaJogoSteam,
 )
 from models.session import session_scope
-from services.etl.lotes import em_lotes
+from services.etl.lotes import em_lotes, tamanho_do_lote
 from services.etl.transform_steam import ResultadoSteam
 
 logger = logging.getLogger(__name__)
@@ -74,10 +74,32 @@ def _upsert_noticias(sessao: Session, resultado: ResultadoSteam) -> int:
     if not resultado.noticias:
         return 0
 
+    # O feed pode responder mesmo quando appdetails falha. A ficha pode ter
+    # sido gravada em outra coleta ou no upsert desta mesma transacao.
+    candidatos = sorted({noticia.app_id for noticia in resultado.noticias})
+    existentes: set[int] = set()
+    passo = tamanho_do_lote(1)
+    for inicio in range(0, len(candidatos), passo):
+        consulta = (
+            select(DimJogoSteam.app_id)
+            .where(DimJogoSteam.app_id.in_(candidatos[inicio : inicio + passo]))
+            .order_by(DimJogoSteam.app_id)
+            .with_for_update(read=True, key_share=True)
+        )
+        existentes.update(sessao.scalars(consulta))
+
+    if len(existentes) < len(candidatos):
+        logger.info(
+            "noticias Steam ignoradas sem jogo cadastrado",
+            extra={"apps_sem_jogo": len(candidatos) - len(existentes)},
+        )
+
     agora = datetime.now(timezone.utc)
     # Dedup no proprio lote: o feed pode repetir um gid entre chamadas.
     unicas: dict[tuple[int, str], dict] = {}
     for noticia in resultado.noticias:
+        if noticia.app_id not in existentes:
+            continue
         linha = noticia.model_dump()
         linha["coletado_em"] = agora
         unicas[(linha["app_id"], linha["gid"])] = linha

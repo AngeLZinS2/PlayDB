@@ -755,10 +755,16 @@ def _coletar_rlcs(settings: Settings, storage: RawStorage) -> CollectionResult:
 
 
 def _coletar_dltv(settings: Settings, storage: RawStorage) -> CollectionResult:
-    """Ranking mundial de Dota 2 do DLTV (não há ranking oficial da Valve)."""
+    """Ranking mundial de Dota 2 do DLTV com fallback para OpenDota (/api/teams)."""
     from services.collectors.dltv_ranking import DltvRankingCollector
+    from services.collectors.opendota_ranking import OpenDotaRankingCollector
 
-    return DltvRankingCollector(raw_storage=storage).run(carregar=True)
+    resultado = DltvRankingCollector(raw_storage=storage).run(carregar=True)
+    if resultado.sucesso and resultado.registros_carregados > 0:
+        return resultado
+
+    logger.info("dltv indisponivel, usando fallback OpenDota para ranking de Dota 2")
+    return OpenDotaRankingCollector(raw_storage=storage, settings=settings).run(carregar=True)
 
 
 def _coletar_pandascore_val(settings: Settings, storage: RawStorage) -> CollectionResult:

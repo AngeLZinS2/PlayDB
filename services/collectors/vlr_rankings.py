@@ -52,14 +52,21 @@ REGIOES = (
 
 #: Um item do ranking: `<div class="... rank-item ...">
 #:   <div class="rank-item-rank-num"> 1 </div> ...
-#:   <a href="/team/120/..." data-sort-value="100 Thieves" class="rank-item-team ...">
-#:   <div data-sort-value="2000" class="rank-item-rating"> 2000`
-_ITEM = re.compile(
-    r'rank-item-rank-num"\s*>\s*(?P<pos>\d+)\s*</div>.*?'
-    r'data-sort-value="(?P<nome>[^"]+)"\s+class="rank-item-team\b.*?'
-    r'data-sort-value="(?P<pontos>\d+)"\s+class="rank-item-rating"',
+#:   <a href="/team/120/..." class="rank-item-team ..."><img ... alt="100 Thieves"><div class="ge-text">100 Thieves ...`
+#:   <div class="rank-item-rating"> 2000 </div>`
+#: Suporta tanto o markup atual quanto o antigo com `data-sort-value`.
+_BLOCO_ITEM = re.compile(r'<div\s+class="(?:[^"]*\s)?rank-item(?:\s[^"]*)?"[^>]*>')
+_POS_RE = re.compile(r'rank-item-rank-num"\s*>\s*(\d+)\s*</div>')
+_NOME_ATTR_RE = re.compile(r'data-sort-value="([^"]+)"\s+class="rank-item-team\b')
+_NOME_TEXTO_RE = re.compile(
+    r'class="[^"]*\brank-item-team\b[^"]*"[^>]*>.*?<div\s+class="ge-text">\s*([^<]+?)\s*(?:<|$)',
     re.S,
 )
+_NOME_ALT_RE = re.compile(
+    r'class="[^"]*\brank-item-team\b[^"]*"[^>]*>.*?<img[^>]*\balt="([^"]+)"',
+    re.S,
+)
+_PONTOS_RE = re.compile(r'class="rank-item-rating"[^>]*>\s*(\d+)\s*</div>')
 
 
 @dataclass
@@ -121,16 +128,26 @@ class VlrRankingsCollector(BaseCollector[ResultadoRankingVlr]):
         for registro in registros:
             if not isinstance(registro.payload, str):
                 continue
-            for m in _ITEM.finditer(registro.payload):
-                nome = html.unescape(m.group("nome")).strip()
+            blocos = _BLOCO_ITEM.split(registro.payload)[1:]
+            for bloco in blocos:
+                m_pos = _POS_RE.search(bloco)
+                m_pontos = _PONTOS_RE.search(bloco)
+                m_nome = (
+                    _NOME_ATTR_RE.search(bloco)
+                    or _NOME_TEXTO_RE.search(bloco)
+                    or _NOME_ALT_RE.search(bloco)
+                )
+                if not (m_pos and m_pontos and m_nome):
+                    continue
+                nome = html.unescape(m_nome.group(1)).strip()
                 if not nome or nome.lower() in vistos:
                     continue
                 vistos.add(nome.lower())
                 linhas.append(
                     LinhaRanking(
                         equipe_nome=nome[:120],
-                        posicao=int(m.group("pos")),
-                        pontos=int(m.group("pontos")),
+                        posicao=int(m_pos.group(1)),
+                        pontos=int(m_pontos.group(1)),
                         regiao=registro.identificador,
                     )
                 )

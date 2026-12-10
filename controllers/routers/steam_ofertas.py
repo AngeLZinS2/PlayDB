@@ -89,7 +89,7 @@ def listar_ofertas(
     grande demais pra mandar tudo de uma vez pro navegador.
     """
     condicoes = [
-        PromocaoSteam.ativa.is_(True),
+        PromocaoSteam.ativa == True,  # noqa: E712
         PromocaoSteam.desconto_percentual >= desconto_minimo,
         DimJogoSteam.tipo == TIPO_JOGO,
     ]
@@ -180,7 +180,7 @@ def tags_das_ofertas(
         .select_from(PromocaoSteam)
         .join(DimJogoSteam, DimJogoSteam.app_id == PromocaoSteam.app_id)
         .where(
-            PromocaoSteam.ativa.is_(True),
+            PromocaoSteam.ativa == True,  # noqa: E712
             DimJogoSteam.tags_steam.is_not(None),
             # Mesmo universo da listagem: um dropdown que promete 40 ofertas
             # de "Corrida" e entrega 12 porque 28 eram DLC esta mentindo.

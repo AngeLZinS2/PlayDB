@@ -43,6 +43,7 @@ FONTES = {
     ),
     "rlcs": ("RLCS (blast.tv)", "https://blast.tv/rl/leaderboard"),
     "dltv": ("DLTV World Ranking", "https://dltv.org/ranking"),
+    "opendota": ("OpenDota Team Rating", "https://www.opendota.com/teams"),
     "lolesports": ("LoL Esports (oficial)", "https://lolesports.com/standings"),
 }
 
