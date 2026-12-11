@@ -143,8 +143,8 @@ def salvar_chave_ia(
     usuario: UsuarioAtual = Depends(exigir_usuario),
     sessao: Session = Depends(get_db),
 ) -> None:
-    """Cadastra/troca a chave de IA da propria conta (OpenRouter, Anthropic
-    ou Google).
+    """Cadastra/troca a chave de IA da propria conta (OpenRouter, Anthropic,
+    Google, Grok, Groq ou OpenCode).
 
     Nao testa a chave contra o provedor aqui - so guarda cifrada. Uma chave
     invalida so aparece na proxima pergunta ao assistente, com o mesmo erro

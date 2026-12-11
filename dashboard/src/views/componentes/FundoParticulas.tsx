@@ -57,6 +57,7 @@ export function FundoParticulas({ className = "" }: { className?: string }) {
     let pontos: Ponto[] = [];
     let largura = 0;
     let altura = 0;
+    let distanciaMax = DISTANCIA_MAX;
     let quadro: number;
 
     function dimensionar() {
@@ -69,9 +70,18 @@ export function FundoParticulas({ className = "" }: { className?: string }) {
       tela!.style.height = `${altura}px`;
       contexto!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Menos pontos numa tela estreita - o celular não precisa da mesma
-      // densidade que um monitor, e menos pontos custa menos CPU nele.
-      const quantidade = largura < 640 ? 34 : largura < 1024 ? 52 : 72;
+      // Escala densidade e alcance da malha do celular ate monitores QHD/ultrawide.
+      distanciaMax = largura >= 2100 ? 200 : largura >= 1536 ? 175 : DISTANCIA_MAX;
+      const quantidade =
+        largura < 640
+          ? 34
+          : largura < 1024
+            ? 52
+            : largura < 1536
+              ? 72
+              : largura < 2100
+                ? 105
+                : 135;
       pontos = criarPontos(largura, altura, quantidade);
     }
 
@@ -92,9 +102,9 @@ export function FundoParticulas({ className = "" }: { className?: string }) {
           const dx = a.x - b.x;
           const dy = a.y - b.y;
           const distancia = Math.sqrt(dx * dx + dy * dy);
-          if (distancia >= DISTANCIA_MAX) continue;
+          if (distancia >= distanciaMax) continue;
 
-          const alpha = (1 - distancia / DISTANCIA_MAX) * 0.35;
+          const alpha = (1 - distancia / distanciaMax) * 0.35;
           contexto!.strokeStyle = `rgba(${COR_PONTO}, ${alpha})`;
           contexto!.lineWidth = 1;
           contexto!.beginPath();

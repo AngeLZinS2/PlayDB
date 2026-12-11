@@ -1371,7 +1371,7 @@ const pt = {
     chaveIA: {
       titulo: "Sua chave de IA",
       descricao:
-        "Opcional. Cadastre sua própria chave — OpenRouter, Anthropic (Claude) ou Google (Gemini) — e o Assistente de IA passa a usar ela só nas suas perguntas, em vez da chave compartilhada do site.",
+        "Opcional. Cadastre sua própria chave — OpenRouter, Anthropic (Claude), Google (Gemini), Grok (xAI), Groq ou OpenCode — e o Assistente de IA passa a usar ela só nas suas perguntas, em vez da chave compartilhada do site.",
       usandoChavePrefixo: "Usando sua chave da",
       trocar: "Trocar",
       remover: "Remover",
@@ -1385,7 +1385,7 @@ const pt = {
       outroDigitarId: "Outro — digitar o ID…",
       erroListaModelos:
         "Não deu para carregar a lista de modelos agora — escolha \"Outro\" e digite o ID, ou deixe no padrão.",
-      chaveGratuitaPrefixo: "Chave gratuita em",
+      chaveGratuitaPrefixo: "Crie sua chave em",
       cifradaNoBanco: ". Fica cifrada no banco — nunca reaparece em texto puro, nem pra você.",
       semBuscaWeb:
         " A busca na web do assistente não está disponível com chave direta — só via OpenRouter.",

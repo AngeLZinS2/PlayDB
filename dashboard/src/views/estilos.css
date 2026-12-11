@@ -128,4 +128,127 @@
       opacity: 1;
     }
   }
+
+  /* Home: grade tecnica sutil, orbs ambientes, varredura e animacoes HUD. */
+  .grade-hud {
+    background-image:
+      linear-gradient(to right, rgba(169, 194, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(169, 194, 255, 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 90%);
+  }
+
+  .orb-flutuante {
+    animation: deriva-orb 14s ease-in-out infinite;
+  }
+  .orb-flutuante-lento {
+    animation: deriva-orb 20s ease-in-out infinite reverse;
+  }
+  @keyframes deriva-orb {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(24px, -18px, 0) scale(1.07);
+    }
+  }
+
+  .varredura-hud {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(90, 140, 255, 0.08) 50%,
+      transparent 100%
+    );
+    animation: varredura-linha 9s linear infinite;
+  }
+  @keyframes varredura-linha {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(500%);
+    }
+  }
+
+  .texto-gradiente-animado {
+    background-size: 220% auto;
+    animation: brilho-gradiente 7s ease-in-out infinite;
+  }
+  @keyframes brilho-gradiente {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  .botao-brilho {
+    position: relative;
+    overflow: hidden;
+  }
+  .botao-brilho::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.28),
+      transparent
+    );
+    animation: reflexo-botao 5.5s ease-in-out infinite;
+  }
+  @keyframes reflexo-botao {
+    0%,
+    68% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(140%) skewX(-18deg);
+    }
+  }
+
+  .deck-flutuante {
+    animation: flutuar-suave 5.5s ease-in-out infinite;
+  }
+  @keyframes flutuar-suave {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .entrada-subir {
+    animation: entrar-subir 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes entrar-subir {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb-flutuante,
+    .orb-flutuante-lento,
+    .varredura-hud,
+    .texto-gradiente-animado,
+    .botao-brilho::after,
+    .deck-flutuante,
+    .entrada-subir {
+      animation: none;
+    }
+  }
 }

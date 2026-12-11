@@ -1365,7 +1365,7 @@ const es: Traducoes = {
     chaveIA: {
       titulo: "Tu clave de IA",
       descricao:
-        "Opcional. Registra tu propia clave â€” OpenRouter, Anthropic (Claude) o Google (Gemini) â€” y el Asistente de IA pasa a usarla solo en tus preguntas, en vez de la clave compartida del sitio.",
+        "Opcional. Registra tu propia clave — OpenRouter, Anthropic (Claude), Google (Gemini), Grok (xAI), Groq o OpenCode — y el Asistente de IA pasa a usarla solo en tus preguntas, en vez de la clave compartida del sitio.",
       usandoChavePrefixo: "Usando tu clave de",
       trocar: "Cambiar",
       remover: "Quitar",
@@ -1379,7 +1379,7 @@ const es: Traducoes = {
       outroDigitarId: "Otro â€” escribir el IDâ€¦",
       erroListaModelos:
         "No se pudo cargar la lista de modelos ahora â€” elige \"Otro\" y escribe el ID, o dÃ©jalo en el predeterminado.",
-      chaveGratuitaPrefixo: "Clave gratuita en",
+      chaveGratuitaPrefixo: "Crea tu clave en",
       cifradaNoBanco: ". Queda cifrada en la base de datos â€” nunca vuelve a aparecer en texto plano, ni para ti.",
       semBuscaWeb:
         " La bÃºsqueda web del asistente no estÃ¡ disponible con clave directa â€” solo vÃ­a OpenRouter.",

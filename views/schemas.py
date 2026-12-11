@@ -1049,7 +1049,7 @@ class RespostaAssistente(BaseModel):
     #: `True` quando esta resposta usou uma chave de IA propria da conta
     #: (Fase 33/34), em vez da chave compartilhada do site.
     usando_chave_propria: bool = False
-    #: "openrouter" | "anthropic" | "google" - so preenchido junto com
+    #: "openrouter" | "anthropic" | "google" | "grok" | "groq" | "opencode" - so preenchido junto com
     #: `usando_chave_propria`.
     provedor_ia: str | None = None
 
@@ -1770,7 +1770,9 @@ class EquipeFavorita(BaseModel):
 
 
 class EntradaChaveIA(BaseModel):
-    provedor: Literal["openrouter", "anthropic", "google"] = "openrouter"
+    provedor: Literal[
+        "openrouter", "anthropic", "google", "grok", "groq", "opencode"
+    ] = "openrouter"
     chave: str = Field(min_length=10, max_length=300)
     #: Modelo escolhido nesse provedor. Vazio usa o padrao (o do site, no
     #: OpenRouter; um modelo atual e balanceado, na Anthropic/Google).
@@ -1794,3 +1796,6 @@ class CatalogoModelosIA(BaseModel):
     openrouter: list[ModeloIA] = []
     anthropic: list[ModeloIA] = []
     google: list[ModeloIA] = []
+    grok: list[ModeloIA] = []
+    groq: list[ModeloIA] = []
+    opencode: list[ModeloIA] = []

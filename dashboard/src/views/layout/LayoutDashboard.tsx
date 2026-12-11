@@ -26,7 +26,7 @@ export function LayoutDashboard() {
       {/* pt-16 abre espaco para a barra superior fixa; o pb extra no mobile
           abre espaco para a NavInferior (que nÃ£o existe no desktop); lg:pl-60
           abre espaco para o trilho lateral. */}
-      <main className="space-y-space-xl px-space-base pb-[calc(8rem+env(safe-area-inset-bottom)+1rem)] pt-[calc(4rem+1.25rem)] sm:px-space-lg md:pb-space-3xl md:pt-[calc(4rem+1.5rem)]">
+      <main className="mx-auto w-full max-w-[2240px] space-y-space-xl px-space-base pb-[calc(8rem+env(safe-area-inset-bottom)+1rem)] pt-[calc(4rem+1.25rem)] sm:px-space-lg md:pb-space-3xl md:pt-[calc(4rem+1.5rem)] 2xl:px-space-2xl">
         <Outlet />
       </main>
 

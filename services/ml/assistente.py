@@ -312,7 +312,7 @@ class Resposta:
     #: `True` quando `perguntar()` recebeu `chave_pessoal` - a resposta usou
     #: uma chave de IA da propria conta, nao a compartilhada do site.
     usando_chave_propria: bool = False
-    #: "openrouter" | "anthropic" | "google" - so preenchido junto com
+    #: "openrouter" | "anthropic" | "google" | "grok" | "groq" | "opencode" - so preenchido junto com
     #: `usando_chave_propria`.
     provedor_ia: str | None = None
 
@@ -3393,15 +3393,19 @@ def _chamar_modelo(corpo: dict[str, Any], settings) -> dict[str, Any]:
     }
 
 
-#: Modelo usado quando a conta escolheu Anthropic/Google mas nao disse qual -
-#: um atual e equilibrado (nem o mais caro, nem o mais fraco), ja que quem
+#: Modelo usado quando a conta escolheu provedor direto mas nao disse qual -
+#: um atual e equilibrado (ou gratuito, no caso do OpenCode), ja que quem
 #: paga a conta e a propria pessoa. No OpenRouter o padrao continua sendo o
-#: `settings.openrouter_model` do site (ele ja da acesso a Claude/Gemini por
-#: tras da mesma chave - so nao escolhia o modelo antes da Fase 34).
+#: `settings.openrouter_model` do site.
 _MODELO_PADRAO_DIRETO = {
-    "anthropic": "claude-sonnet-5",
-    "google": "gemini-3.8-flash",
+    "anthropic": "claude-sonnet-5-5",
+    "google": "gemini-4-hydrogen",
+    "grok": "grok-4.7",
+    "groq": "openai/gpt-oss-120b",
+    "opencode": "big-pickle",
 }
+
+URL_BASE_GROK = "https://api.x.ai/v1"
 
 
 def _chamar_anthropic(
@@ -3411,10 +3415,9 @@ def _chamar_anthropic(
     anthropic`), nao REST cru: o SDK ja tipa os erros (chave invalida, rate
     limit, conexao) em vez de forcar reparsear corpo de erro feito a mao.
 
-    Sem telemetria (`telemetria_assistente`) aqui de proposito: aquele painel
-    e sobre a SAUDE DA CHAVE COMPARTILHADA do site, nao da chave pessoal de
-    quem esta perguntando - misturar os dois faria uma chave de terceiro
-    falhando aparecer como se fosse a nossa.
+    Sem `temperature`: modelos Claude 5/5.5/Fable 5.2 rejeitam parametros de
+    sampling com 400. Sem telemetria (`telemetria_assistente`) aqui de
+    proposito: aquele painel e sobre a saude da chave compartilhada do site.
     """
     import anthropic
 
@@ -3422,8 +3425,7 @@ def _chamar_anthropic(
     try:
         resposta = cliente.messages.create(
             model=modelo,
-            max_tokens=700,
-            temperature=0.2,
+            max_tokens=1024,
             system=sistema,
             messages=[{"role": "user", "content": texto_usuario}],
         )
@@ -3460,7 +3462,10 @@ def _chamar_google(
 ) -> dict[str, Any]:
     """Chave direta do Google AI Studio (Fase 34) - REST cru, no mesmo estilo
     do resto do projeto (`_chamar_modelo` acima). A chave vai na query
-    string (`?key=`) - e assim que a API do Gemini pede, nao num header."""
+    string (`?key=`) - e assim que a API do Gemini pede, nao num header.
+
+    Sem `temperature` em `generationConfig`: depreciado no Gemini 3.6+/4.
+    """
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
     try:
         resposta = requests.post(
@@ -3469,7 +3474,7 @@ def _chamar_google(
             json={
                 "contents": [{"role": "user", "parts": [{"text": texto_usuario}]}],
                 "systemInstruction": {"parts": [{"text": sistema}]},
-                "generationConfig": {"maxOutputTokens": 700, "temperature": 0.2},
+                "generationConfig": {"maxOutputTokens": 1024},
             },
             timeout=timeout_segundos,
         )
@@ -3488,7 +3493,7 @@ def _chamar_google(
 
     candidatos = dados.get("candidates") or []
     partes = ((candidatos[0].get("content") or {}).get("parts") if candidatos else None) or []
-    texto = "".join(p.get("text", "") for p in partes).strip()
+    texto = "".join(p.get("text", "") for p in partes if not p.get("thought")).strip()
     uso_bruto = dados.get("usageMetadata") or {}
 
     return {
@@ -3500,6 +3505,261 @@ def _chamar_google(
             "completion_tokens": uso_bruto.get("candidatesTokenCount"),
         },
     }
+
+
+def _tratar_resposta_http(
+    resposta: requests.Response, nome_provedor: str
+) -> dict[str, Any]:
+    if resposta.status_code in (401, 403):
+        raise AssistenteIndisponivel(
+            f"{nome_provedor} recusou a chave (invalida ou sem credito)"
+        )
+    if resposta.status_code != 200:
+        raise AssistenteIndisponivel(
+            f"{nome_provedor} respondeu {resposta.status_code}: {resposta.text[:200]}"
+        )
+    try:
+        dados = resposta.json()
+    except ValueError as exc:
+        raise AssistenteIndisponivel(
+            f"{nome_provedor} devolveu resposta invalida (nao e JSON)"
+        ) from exc
+    if "error" in dados:
+        raise AssistenteIndisponivel(str(dados["error"])[:200])
+    return dados
+
+
+def _chamar_openai_compativel(
+    texto_usuario: str,
+    sistema: str,
+    modelo: str,
+    api_key: str,
+    timeout_segundos: float,
+    *,
+    base_url: str,
+    nome_provedor: str,
+    temperatura: float | None = 0.2,
+) -> dict[str, Any]:
+    """Chamada POST `/chat/completions` padrao OpenAI (Grok xAI, Groq e
+    parte do OpenCode Zen). Sem telemetria da chave compartilhada do site."""
+    corpo: dict[str, Any] = {
+        "model": modelo,
+        "max_tokens": 1024,
+        "messages": [
+            {"role": "system", "content": sistema},
+            {"role": "user", "content": texto_usuario},
+        ],
+    }
+    if temperatura is not None:
+        corpo["temperature"] = temperatura
+
+    try:
+        resposta = requests.post(
+            f"{base_url.rstrip('/')}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=corpo,
+            timeout=timeout_segundos,
+        )
+    except requests.RequestException as exc:
+        raise AssistenteIndisponivel(
+            f"nao foi possivel falar com {nome_provedor}: {type(exc).__name__}"
+        ) from exc
+
+    dados = _tratar_resposta_http(resposta, nome_provedor)
+    mensagem = ((dados.get("choices") or [{}])[0].get("message")) or {}
+    return {
+        "texto": (mensagem.get("content") or "").strip(),
+        "annotations": None,
+        "modelo": dados.get("model") or modelo,
+        "uso": dados.get("usage") or {},
+    }
+
+
+def _chamar_grok(
+    texto_usuario: str, sistema: str, modelo: str, api_key: str, timeout_segundos: float
+) -> dict[str, Any]:
+    return _chamar_openai_compativel(
+        texto_usuario,
+        sistema,
+        modelo,
+        api_key,
+        timeout_segundos,
+        base_url=URL_BASE_GROK,
+        nome_provedor="Grok (xAI)",
+        temperatura=0.2,
+    )
+
+
+def _chamar_groq(
+    texto_usuario: str,
+    sistema: str,
+    modelo: str,
+    api_key: str,
+    timeout_segundos: float,
+    base_url: str = "https://api.groq.com/openai/v1",
+) -> dict[str, Any]:
+    return _chamar_openai_compativel(
+        texto_usuario,
+        sistema,
+        modelo,
+        api_key,
+        timeout_segundos,
+        base_url=base_url,
+        nome_provedor="Groq",
+        temperatura=0.2,
+    )
+
+
+def _chamar_opencode(
+    texto_usuario: str, sistema: str, modelo: str, api_key: str, timeout_segundos: float
+) -> dict[str, Any]:
+    """OpenCode Zen roteia cada familia de modelo pelo protocolo nativo
+    indicado em `/zen/v1/models` (`chat-completions`, `responses`, `messages`
+    ou `generate-content`)."""
+    from services.ml import modelos_ia
+
+    rota = modelos_ia.rota_opencode(modelo)
+    api_tipo = rota["api"]
+    base_url = rota["base_url"].rstrip("/")
+
+    if api_tipo == "chat-completions":
+        return _chamar_openai_compativel(
+            texto_usuario,
+            sistema,
+            modelo,
+            api_key,
+            timeout_segundos,
+            base_url=base_url,
+            nome_provedor="OpenCode",
+            temperatura=0.2 if rota.get("temperature") else None,
+        )
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    if api_tipo == "responses":
+        corpo: dict[str, Any] = {
+            "model": modelo,
+            "instructions": sistema,
+            "input": texto_usuario,
+            "max_output_tokens": 1024,
+        }
+        try:
+            resposta = requests.post(
+                f"{base_url}/responses",
+                headers=headers,
+                json=corpo,
+                timeout=timeout_segundos,
+            )
+        except requests.RequestException as exc:
+            raise AssistenteIndisponivel(
+                f"nao foi possivel falar com OpenCode: {type(exc).__name__}"
+            ) from exc
+
+        dados = _tratar_resposta_http(resposta, "OpenCode")
+        texto = (dados.get("output_text") or "").strip()
+        if not texto:
+            partes_texto: list[str] = []
+            for item in dados.get("output") or []:
+                if not isinstance(item, dict):
+                    continue
+                for c in item.get("content") or []:
+                    if isinstance(c, dict) and c.get("type") in ("output_text", "text"):
+                        partes_texto.append(c.get("text", ""))
+            texto = "".join(partes_texto).strip()
+        uso = dados.get("usage") or {}
+        return {
+            "texto": texto,
+            "annotations": None,
+            "modelo": dados.get("model") or modelo,
+            "uso": {
+                "prompt_tokens": uso.get("input_tokens"),
+                "completion_tokens": uso.get("output_tokens"),
+            },
+        }
+
+    if api_tipo == "messages":
+        try:
+            resposta = requests.post(
+                f"{base_url}/messages",
+                headers={
+                    **headers,
+                    "x-api-key": api_key,
+                    "anthropic-version": "2023-06-01",
+                },
+                json={
+                    "model": modelo,
+                    "max_tokens": 1024,
+                    "system": sistema,
+                    "messages": [{"role": "user", "content": texto_usuario}],
+                },
+                timeout=timeout_segundos,
+            )
+        except requests.RequestException as exc:
+            raise AssistenteIndisponivel(
+                f"nao foi possivel falar com OpenCode: {type(exc).__name__}"
+            ) from exc
+
+        dados = _tratar_resposta_http(resposta, "OpenCode")
+        texto = "".join(
+            b.get("text", "")
+            for b in (dados.get("content") or [])
+            if isinstance(b, dict) and b.get("type") == "text"
+        ).strip()
+        uso = dados.get("usage") or {}
+        return {
+            "texto": texto,
+            "annotations": None,
+            "modelo": dados.get("model") or modelo,
+            "uso": {
+                "prompt_tokens": uso.get("input_tokens"),
+                "completion_tokens": uso.get("output_tokens"),
+            },
+        }
+
+    if api_tipo in ("generate-content", "interactions"):
+        try:
+            resposta = requests.post(
+                f"{base_url}/models/{modelo}:generateContent",
+                headers={
+                    **headers,
+                    "x-goog-api-key": api_key,
+                },
+                json={
+                    "contents": [{"role": "user", "parts": [{"text": texto_usuario}]}],
+                    "systemInstruction": {"parts": [{"text": sistema}]},
+                    "generationConfig": {"maxOutputTokens": 1024},
+                },
+                timeout=timeout_segundos,
+            )
+        except requests.RequestException as exc:
+            raise AssistenteIndisponivel(
+                f"nao foi possivel falar com OpenCode: {type(exc).__name__}"
+            ) from exc
+
+        dados = _tratar_resposta_http(resposta, "OpenCode")
+        candidatos = dados.get("candidates") or []
+        partes = ((candidatos[0].get("content") or {}).get("parts") if candidatos else None) or []
+        texto = "".join(p.get("text", "") for p in partes if not p.get("thought")).strip()
+        uso_bruto = dados.get("usageMetadata") or {}
+        return {
+            "texto": texto,
+            "annotations": None,
+            "modelo": modelo,
+            "uso": {
+                "prompt_tokens": uso_bruto.get("promptTokenCount"),
+                "completion_tokens": uso_bruto.get("candidatesTokenCount"),
+            },
+        }
+
+    raise AssistenteIndisponivel(
+        f"protocolo OpenCode nao suportado para o modelo {modelo}: {api_tipo}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -3517,7 +3777,7 @@ def perguntar(
 
     `chave_pessoal`: chave de IA da propria conta (Fase 33/34), ja decifrada
     por quem chamou. `provedor_pessoal` diz qual API ela abre
-    ("openrouter"/"anthropic"/"google" - "openrouter" se omitido, por
+    ("openrouter"/"anthropic"/"google"/"grok"/"groq"/"opencode" - "openrouter" se omitido, por
     compatibilidade). No OpenRouter, a chave (e o `modelo_pessoal`, se
     dado) substituem os do site so nesta chamada, via copia de `settings` -
     o `.env`/processo nunca muda. Anthropic e Google sao chamados direto
@@ -3636,6 +3896,31 @@ def perguntar(
             return _chamar_anthropic(texto_usuario, sistema, modelo_efetivo, chave_pessoal)
         if provedor == "google":
             return _chamar_google(
+                texto_usuario,
+                sistema,
+                modelo_efetivo,
+                chave_pessoal,
+                settings.openrouter_timeout_seconds,
+            )
+        if provedor == "grok":
+            return _chamar_grok(
+                texto_usuario,
+                sistema,
+                modelo_efetivo,
+                chave_pessoal,
+                settings.openrouter_timeout_seconds,
+            )
+        if provedor == "groq":
+            return _chamar_groq(
+                texto_usuario,
+                sistema,
+                modelo_efetivo,
+                chave_pessoal,
+                settings.openrouter_timeout_seconds,
+                base_url=settings.groq_base_url,
+            )
+        if provedor == "opencode":
+            return _chamar_opencode(
                 texto_usuario,
                 sistema,
                 modelo_efetivo,

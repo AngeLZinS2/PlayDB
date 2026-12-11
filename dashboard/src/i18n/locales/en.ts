@@ -1365,7 +1365,7 @@ const en: Traducoes = {
     chaveIA: {
       titulo: "Your AI key",
       descricao:
-        "Optional. Register your own key â€” OpenRouter, Anthropic (Claude) or Google (Gemini) â€” and the AI Assistant starts using it just for your questions, instead of the site's shared key.",
+        "Optional. Register your own key — OpenRouter, Anthropic (Claude), Google (Gemini), Grok (xAI), Groq or OpenCode — and the AI Assistant starts using it just for your questions, instead of the site's shared key.",
       usandoChavePrefixo: "Using your key from",
       trocar: "Change",
       remover: "Remove",
@@ -1379,7 +1379,7 @@ const en: Traducoes = {
       outroDigitarId: "Other â€” type the IDâ€¦",
       erroListaModelos:
         "Couldn't load the model list right now â€” choose \"Other\" and type the ID, or leave it at default.",
-      chaveGratuitaPrefixo: "Free key at",
+      chaveGratuitaPrefixo: "Get your key at",
       cifradaNoBanco: ". Stays encrypted in the database â€” never shown in plain text again, not even to you.",
       semBuscaWeb:
         " The assistant's web search isn't available with a direct key â€” only via OpenRouter.",

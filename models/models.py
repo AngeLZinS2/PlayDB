@@ -1327,7 +1327,7 @@ class DimUsuario(Base):
     #: compartilhada do site (OpenRouter). Nunca fica em texto puro no banco
     #: nem sai numa resposta de API (ver `services/cifra.py`).
     chave_ia_cifrada: Mapped[str | None] = mapped_column(Text)
-    #: "openrouter" | "anthropic" | "google" - qual API a chave acima abre.
+    #: "openrouter" | "anthropic" | "google" | "grok" | "groq" | "opencode" - qual API a chave acima abre.
     chave_ia_provedor: Mapped[str | None] = mapped_column(String(20))
     #: Modelo escolhido nesse provedor (ex. "anthropic/claude-sonnet-4.5" no
     #: OpenRouter, "claude-sonnet-5" na Anthropic direta). `None` usa o

@@ -124,7 +124,7 @@ def responder(
 
     Exige conta (Fase 31) - a pergunta entra no historico pessoal, visivel em
     "Perfil". Quem cadastrou chave propria (Fase 33/34 - OpenRouter,
-    Anthropic ou Google) usa ELA aqui, em vez da compartilhada do site. 503
+    Anthropic, Google, Grok, Groq ou OpenCode) usa ELA aqui, em vez da compartilhada do site. 503
     quando falta chave (nem a compartilhada, nem a propria) ou o provedor
     recusa - sao estados esperados, e a tela mostra a instrucao em vez de um
     erro generico.

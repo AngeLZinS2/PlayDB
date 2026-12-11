@@ -1170,3 +1170,162 @@ def test_perguntar_com_chave_google_usa_modelo_padrao_sem_escolha(
 
     assert resposta.provedor_ia == "google"
     assert chamadas == [modulo._MODELO_PADRAO_DIRETO["google"]]
+
+
+def test_perguntar_com_chave_grok_chama_provedor_certo(monkeypatch: pytest.MonkeyPatch):
+    from services.ml import assistente as modulo
+
+    chamadas: list[tuple] = []
+
+    def _chamar_modelo_bomba(corpo, settings):
+        raise AssertionError("nao deveria chamar o OpenRouter com chave do Grok")
+
+    def _chamar_grok_falso(texto_usuario, sistema, modelo, api_key, timeout_segundos):
+        chamadas.append((modelo, api_key))
+        return {
+            "texto": "resposta do Grok",
+            "annotations": None,
+            "modelo": modelo,
+            "uso": {"prompt_tokens": 5, "completion_tokens": 3},
+        }
+
+    monkeypatch.setattr(modulo, "_chamar_modelo", _chamar_modelo_bomba)
+    monkeypatch.setattr(modulo, "_chamar_grok", _chamar_grok_falso)
+
+    resposta = modulo.perguntar(
+        "quantos jogos vocês monitoram no total?",
+        chave_pessoal="xai-chave-de-teste",
+        provedor_pessoal="grok",
+    )
+
+    assert resposta.resposta == "resposta do Grok"
+    assert resposta.usando_chave_propria is True
+    assert resposta.provedor_ia == "grok"
+    assert chamadas == [(modulo._MODELO_PADRAO_DIRETO["grok"], "xai-chave-de-teste")]
+
+
+def test_perguntar_com_chave_groq_chama_provedor_certo(monkeypatch: pytest.MonkeyPatch):
+    from services.ml import assistente as modulo
+
+    chamadas: list[tuple] = []
+
+    def _chamar_groq_falso(
+        texto_usuario, sistema, modelo, api_key, timeout_segundos, base_url=""
+    ):
+        chamadas.append((modelo, api_key, base_url))
+        return {
+            "texto": "resposta do Groq",
+            "annotations": None,
+            "modelo": modelo,
+            "uso": {"prompt_tokens": 4, "completion_tokens": 2},
+        }
+
+    monkeypatch.setattr(modulo, "_chamar_groq", _chamar_groq_falso)
+
+    resposta = modulo.perguntar(
+        "quantos jogos vocês monitoram no total?",
+        chave_pessoal="gsk_chave_de_teste",
+        provedor_pessoal="groq",
+        modelo_pessoal="qwen/qwen3.8-27b",
+    )
+
+    assert resposta.resposta == "resposta do Groq"
+    assert resposta.usando_chave_propria is True
+    assert resposta.provedor_ia == "groq"
+    assert chamadas[0][:2] == ("qwen/qwen3.8-27b", "gsk_chave_de_teste")
+
+
+def test_perguntar_com_chave_opencode_roteia_protocolos(monkeypatch: pytest.MonkeyPatch):
+    from services.ml import assistente as modulo
+    from services.ml import modelos_ia
+
+    enviados: list[tuple[str, dict]] = []
+
+    class _RespFake:
+        def __init__(self, status_code, payload):
+            self.status_code = status_code
+            self._payload = payload
+            self.text = ""
+
+        def json(self):
+            return self._payload
+
+    def _post_fake(url, headers=None, json=None, timeout=None):
+        enviados.append((url, json or {}))
+        if url.endswith("/chat/completions"):
+            return _RespFake(
+                200,
+                {
+                    "model": json["model"],
+                    "choices": [{"message": {"content": "via chat"}}],
+                    "usage": {"prompt_tokens": 2, "completion_tokens": 1},
+                },
+            )
+        if url.endswith("/responses"):
+            return _RespFake(
+                200,
+                {
+                    "model": json["model"],
+                    "output_text": "via responses",
+                    "usage": {"input_tokens": 3, "output_tokens": 2},
+                },
+            )
+        if url.endswith("/messages"):
+            return _RespFake(
+                200,
+                {
+                    "model": json["model"],
+                    "content": [{"type": "text", "text": "via messages"}],
+                    "usage": {"input_tokens": 4, "output_tokens": 2},
+                },
+            )
+        raise AssertionError(f"URL inesperada: {url}")
+
+    monkeypatch.setattr(modulo.requests, "post", _post_fake)
+
+    rotas = {
+        "big-pickle": {
+            "api": "chat-completions",
+            "base_url": "https://opencode.ai/inference/openai/v1",
+            "temperature": True,
+        },
+        "gpt-6.2-sol": {
+            "api": "responses",
+            "base_url": "https://opencode.ai/inference/openai/v1",
+            "temperature": False,
+        },
+        "claude-sonnet-5-5": {
+            "api": "messages",
+            "base_url": "https://opencode.ai/inference/anthropic/v1",
+            "temperature": False,
+        },
+    }
+    monkeypatch.setattr(modelos_ia, "rota_opencode", lambda mid: rotas[mid])
+
+    r1 = modulo.perguntar(
+        "quantos jogos vocês monitoram no total?",
+        chave_pessoal="oc-chave-teste",
+        provedor_pessoal="opencode",
+        modelo_pessoal="big-pickle",
+    )
+    r2 = modulo.perguntar(
+        "quantos jogos vocês monitoram no total?",
+        chave_pessoal="oc-chave-teste",
+        provedor_pessoal="opencode",
+        modelo_pessoal="gpt-6.2-sol",
+    )
+    r3 = modulo.perguntar(
+        "quantos jogos vocês monitoram no total?",
+        chave_pessoal="oc-chave-teste",
+        provedor_pessoal="opencode",
+        modelo_pessoal="claude-sonnet-5-5",
+    )
+
+    assert r1.resposta == "via chat" and r1.provedor_ia == "opencode"
+    assert r2.resposta == "via responses" and r2.provedor_ia == "opencode"
+    assert r3.resposta == "via messages" and r3.provedor_ia == "opencode"
+    assert [u for u, _ in enviados] == [
+        "https://opencode.ai/inference/openai/v1/chat/completions",
+        "https://opencode.ai/inference/openai/v1/responses",
+        "https://opencode.ai/inference/anthropic/v1/messages",
+    ]

@@ -1414,7 +1414,7 @@ export interface PerfilUsuario {
   chave_ia_modelo: string | null;
 }
 
-export type ProvedorIA = "openrouter" | "anthropic" | "google";
+export type ProvedorIA = "openrouter" | "anthropic" | "google" | "grok" | "groq" | "opencode";
 
 /** Uma opção do seletor de modelo do Perfil. `grupo` vira o `<optgroup>`. */
 export interface ModeloIA {
@@ -1428,6 +1428,9 @@ export interface CatalogoModelosIA {
   openrouter: ModeloIA[];
   anthropic: ModeloIA[];
   google: ModeloIA[];
+  grok: ModeloIA[];
+  groq: ModeloIA[];
+  opencode: ModeloIA[];
 }
 
 export interface EntradaHistoricoAssistente {

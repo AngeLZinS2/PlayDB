@@ -1,6 +1,6 @@
 /**
  * "Sua chave de IA": cada conta pode cadastrar a propria chave - OpenRouter,
- * Anthropic (Claude) ou Google (Gemini) - e escolher o modelo. O Assistente
+ * Anthropic (Claude), Google (Gemini), Grok (xAI), Groq ou OpenCode - e escolher o modelo. O Assistente
  * de IA passa a usar ELA so nas perguntas dessa conta, sem disputar a cota
  * da chave compartilhada do site.
  *
@@ -36,20 +36,38 @@ const PROVEDORES: Record<
   openrouter: {
     rotulo: "OpenRouter",
     linkChave: "https://openrouter.ai/keys",
-    placeholderModelo: "ex.: anthropic/claude-sonnet-5",
+    placeholderModelo: "ex.: anthropic/claude-sonnet-5.5",
     icone: "hub",
   },
   anthropic: {
     rotulo: "Anthropic (Claude)",
     linkChave: "https://console.anthropic.com/settings/keys",
-    placeholderModelo: "ex.: claude-sonnet-5",
+    placeholderModelo: "ex.: claude-sonnet-5-5",
     icone: "smart_toy",
   },
   google: {
     rotulo: "Google (Gemini)",
     linkChave: "https://aistudio.google.com/apikey",
-    placeholderModelo: "ex.: gemini-3.8-flash",
+    placeholderModelo: "ex.: gemini-4-hydrogen",
     icone: "smart_toy",
+  },
+  grok: {
+    rotulo: "Grok (xAI)",
+    linkChave: "https://console.x.ai",
+    placeholderModelo: "ex.: grok-4.7",
+    icone: "auto_awesome",
+  },
+  groq: {
+    rotulo: "Groq",
+    linkChave: "https://console.groq.com/keys",
+    placeholderModelo: "ex.: openai/gpt-oss-120b",
+    icone: "bolt",
+  },
+  opencode: {
+    rotulo: "OpenCode (Zen)",
+    linkChave: "https://opencode.ai/auth",
+    placeholderModelo: "ex.: big-pickle",
+    icone: "terminal",
   },
 };
 
@@ -64,6 +82,9 @@ export const ROTULO_PROVEDOR: Record<ProvedorIA, string> = {
   openrouter: "OpenRouter",
   anthropic: "Anthropic",
   google: "Google",
+  grok: "Grok (xAI)",
+  groq: "Groq",
+  opencode: "OpenCode",
 };
 
 export function PainelChaveIA({ perfil }: { perfil: PerfilUsuario | undefined }) {
