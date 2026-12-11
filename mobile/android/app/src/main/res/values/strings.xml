@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PlayDB</string>
+    <string name="title_activity_main">PlayDB</string>
+    <string name="package_name">info.playdb.app</string>
+    <string name="custom_url_scheme">info.playdb.app</string>
+</resources>

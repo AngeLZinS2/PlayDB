@@ -181,17 +181,6 @@ export function BarraSuperior() {
 
       <div className="ml-auto flex shrink-0 items-center gap-space-xs sm:gap-space-sm">
         <SeletorIdioma compacto />
-
-        <a
-          href="/docs"
-          target="_blank"
-          rel="noreferrer"
-          className="group relative hidden h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface sm:flex"
-        >
-          <Icone nome="menu_book" className="text-[18px]" />
-          <Dica texto={`${t("nav.documentacao")} â†—`} />
-        </a>
-
         <span
           className={[
             "inline-flex items-center gap-space-xs rounded px-space-sm py-space-xs font-badge-status text-badge-status uppercase md:px-space-md",

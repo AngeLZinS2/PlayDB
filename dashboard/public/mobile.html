@@ -204,7 +204,7 @@
       <a href="#como">Como funciona</a>
       <a href="#codigo">Código aberto</a>
     </nav>
-    <a class="cta-mini" href="#avise">Avise-me</a>
+    <a class="cta-mini" data-apk-link href="/downloads/PlayDB-1.0.1.apk" download="PlayDB-1.0.1.apk">Baixar APK</a>
   </div>
 </header>
 
@@ -212,7 +212,7 @@
   <section class="hero">
     <div class="wrap grid">
       <div>
-        <span class="eyebrow">App móvel · em construção</span>
+        <span class="eyebrow" id="apkEyebrow">App móvel · Android v1.0.1</span>
         <h1>O dado de esports<br>que cabe no <span class="amber">bolso</span>.</h1>
         <p class="lede">
           A mesma coleta que roda no <a class="mono" style="color:var(--blue-soft)" href="/">playdb.info</a> —
@@ -220,7 +220,7 @@
           sem conta, feito a partir do próprio site.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="#avise">Avise-me quando sair</a>
+          <a class="btn btn-primary" data-apk-link id="heroApkBtn" href="/downloads/PlayDB-1.0.1.apk" download="PlayDB-1.0.1.apk">Baixar APK (Android) ↓</a>
           <a class="btn btn-ghost" href="/">Abrir no navegador →</a>
         </div>
         <div class="chips">
@@ -317,7 +317,8 @@
             <span class="arrow">→</span><span>Capacitor / PWA</span><span class="arrow">→</span><span>APK</span>
           </div>
           <div class="actions" style="margin-top:26px">
-            <a class="btn btn-ghost" href="https://github.com/AngeLZinS2/TCC-Game_Analytics" target="_blank" rel="noreferrer">Ver o repositório →</a>
+            <a class="btn btn-ghost" href="https://github.com/AngeLZinS2/PlayDB" target="_blank" rel="noreferrer">Ver o repositório →</a>
+            <a class="btn btn-ghost" href="https://github.com/AngeLZinS2/PlayDB/releases" target="_blank" rel="noreferrer">GitHub Releases ↗</a>
           </div>
         </div>
         <div class="card">
@@ -326,7 +327,7 @@
           coleta a cada 5–30 min<br>
           <b>previsão</b> Bradley-Terry por jogo<br>
           detalhe ao vivo: vlr.gg · LoL Esports<br>
-          <span style="color:var(--ink-faint)">— falta só empacotar —</span>
+          <span style="color:var(--green)" id="cardStatus">— APK v1.0.1 + auto-update via GitHub —</span>
         </div>
       </div>
     </div>
@@ -334,15 +335,26 @@
 
   <section class="notify" id="avise">
     <div class="wrap">
-      <span class="eyebrow">Lançamento</span>
-      <h2>Quer o APK assim que sair?</h2>
-      <p style="color:var(--ink-dim);margin-top:14px;max-width:44ch">Deixa o e-mail. Uma mensagem só, no dia, com o link. Sem lista, sem newsletter.</p>
-      <form class="nform" id="nform">
-        <input type="email" required placeholder="voce@email.com" aria-label="seu e-mail">
-        <button class="btn btn-primary" type="submit">Me avisa</button>
-      </form>
-      <p class="ndone" id="ndone">✓ anotado. te aviso no dia do lançamento.</p>
-      <p class="nsmall">enquanto isso, dá pra "instalar" o site: abrir <a style="color:var(--blue-soft)" href="/">playdb.info</a> no Chrome do celular → menu → adicionar à tela inicial.</p>
+      <span class="eyebrow">Download direto · GitHub Releases</span>
+      <h2>Baixe o PlayDB para Android.</h2>
+      <p style="color:var(--ink-dim);margin-top:14px;max-width:54ch">Instale direto no aparelho (Android 7.0+). O app verifica automaticamente novas versões publicadas no <a style="color:var(--blue-soft)" href="https://github.com/AngeLZinS2/PlayDB/releases" target="_blank" rel="noreferrer">GitHub Releases</a> e avisa dentro do próprio PlayDB quando houver atualização.</p>
+      <div class="oss" style="margin-top:26px">
+        <div>
+          <div class="actions" style="margin-top:0">
+            <a class="btn btn-primary" data-apk-link id="mainApkBtn" href="/downloads/PlayDB-1.0.1.apk" download="PlayDB-1.0.1.apk">Baixar PlayDB-1.0.1.apk (3,1 MB) ↓</a>
+            <a class="btn btn-ghost" href="https://github.com/AngeLZinS2/PlayDB/releases" target="_blank" rel="noreferrer">Ver Releases no GitHub ↗</a>
+          </div>
+          <p class="nsmall" id="releaseNotes" style="margin-top:14px;color:var(--ink-dim)">Inclui verificador de atualização automático via GitHub Releases.</p>
+          <p class="nsmall">também funciona como web app: abra <a style="color:var(--blue-soft)" href="/">playdb.info</a> no Chrome do celular → menu → adicionar à tela inicial.</p>
+        </div>
+        <div class="card">
+          <b>Versão:</b> <span id="apkVersion">v1.0.1</span><br>
+          <b>Pacote:</b> info.playdb.app<br>
+          <b>Tamanho:</b> <span id="apkSize">3,1 MB (3.251.395 bytes)</span><br>
+          <b>Publicado:</b> <span id="apkDate">11/12/2026</span><br>
+          <b>SHA-256 (v1.0.1):</b> <span style="word-break:break-all;font-size:11px">b1a3c6d7c429dff4130cad0601af5dfed5621270a9a6074e12827765915ace52</span>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -351,7 +363,7 @@
   <div class="wrap">
     <span>PlayDB · projeto de TCC · <a href="/" style="color:var(--ink-dim)">playdb.info</a></span>
     <span style="display:flex;gap:10px">
-      <span class="badge-store">▲ Android · em breve</span>
+      <a class="badge-store" data-apk-link id="footerApkBadge" href="/downloads/PlayDB-1.0.1.apk" download="PlayDB-1.0.1.apk">▲ Android · v1.0.1 disponível</a>
       <span class="badge-store"> iOS · avaliando</span>
     </span>
   </div>
@@ -415,14 +427,52 @@
   }
   apply(); scheduleIdle();
 
+  fetch("https://api.github.com/repos/AngeLZinS2/PlayDB/releases/latest", {
+    headers: { Accept: "application/vnd.github+json" }
+  })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rel){
+      if(!rel || rel.draft || !rel.assets) return;
+      var asset = rel.assets.find(function(a){
+        return a && a.name && a.name.toLowerCase().endsWith(".apk") && a.browser_download_url;
+      });
+      if(!asset) return;
+      var ver = (rel.tag_name || "").replace(/^v/i, "") || "1.0.1";
+      var mb = asset.size ? (asset.size / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB" : "";
+      document.querySelectorAll("[data-apk-link]").forEach(function(el){
+        el.href = asset.browser_download_url;
+        el.setAttribute("download", asset.name);
+      });
+      var mainBtn = document.getElementById("mainApkBtn");
+      if(mainBtn) mainBtn.textContent = "Baixar " + asset.name + (mb ? " (" + mb + ")" : "") + " ↓";
+      var eyebrow = document.getElementById("apkEyebrow");
+      if(eyebrow) eyebrow.textContent = "App móvel · Android v" + ver;
+      var status = document.getElementById("cardStatus");
+      if(status) status.textContent = "— APK v" + ver + " + auto-update via GitHub —";
+      var vEl = document.getElementById("apkVersion");
+      if(vEl) vEl.textContent = "v" + ver + " (GitHub)";
+      var sEl = document.getElementById("apkSize");
+      if(sEl && asset.size) sEl.textContent = mb + " (" + asset.size.toLocaleString("pt-BR") + " bytes)";
+      var dEl = document.getElementById("apkDate");
+      if(dEl && rel.published_at) dEl.textContent = new Date(rel.published_at).toLocaleDateString("pt-BR");
+      var badge = document.getElementById("footerApkBadge");
+      if(badge) badge.textContent = "▲ Android · v" + ver + " disponível";
+      var notes = document.getElementById("releaseNotes");
+      if(notes && rel.body){
+        var resumo = rel.body.replace(/[#*`>]/g, "").trim().slice(0, 180);
+        if(resumo) notes.textContent = "Novidades: " + resumo + (rel.body.length > 180 ? "…" : "");
+      }
+    })
+    .catch(function(){});
+
   var form = document.getElementById("nform");
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
-    document.getElementById("ndone").classList.add("show");
-    form.querySelector("input").value = "";
-    try{ localStorage.setItem("playdb_mobile_notify", "1"); }catch(_){}
-  });
-  try{ if(localStorage.getItem("playdb_mobile_notify")) document.getElementById("ndone").classList.add("show"); }catch(_){}
+  if(form){
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      var done = document.getElementById("ndone");
+      if(done) done.classList.add("show");
+    });
+  }
 
   /* ---------- dentro do celular: sem barra de scroll + deslizar segurando o clique (feito touch) ---------- */
   frame.addEventListener("load", function(){

@@ -787,15 +787,6 @@ export function HomePagina() {
               />
             </Link>
             <a
-              href="/docs"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-space-xs rounded-lg border border-outline-variant/50 bg-surface-container/60 px-space-lg py-space-sm font-title-code text-title-code text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface"
-            >
-              <Icone nome="menu_book" className="text-[18px]" />
-              {t("home.chamadaFinal.documentacao")}
-            </a>
-            <a
               href="/mobile.html"
               className="inline-flex items-center gap-space-xs rounded-lg border border-outline-variant/50 bg-surface-container/60 px-space-lg py-space-sm font-title-code text-title-code text-on-surface-variant transition-colors hover:border-outline hover:text-on-surface"
             >

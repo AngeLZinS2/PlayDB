@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # Origens liberadas no CORS, separadas por virgula. O Vite sobe em 5173
     # (dev) e 4173 (preview do build).
     cors_origins: str = "http://localhost:5173,http://localhost:4173"
+    #: Documentacao interativa (/docs, /redoc, /openapi.json). Desligada em
+    #: producao por seguranca; ative com API_DOCS_HABILITADO=true em dev.
+    api_docs_habilitado: bool = False
 
     # --- Logging ---
     log_level: str = "INFO"

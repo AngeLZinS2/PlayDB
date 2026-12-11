@@ -46,10 +46,15 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+_docs_ativos = get_settings().api_docs_habilitado
+
 app = FastAPI(
     title="PlayDB API",
     description="Coleta e analise de dados de esports (Dota 2, LoL, Valorant) e do catalogo Steam.",
     version="0.2.0",
+    docs_url="/docs" if _docs_ativos else None,
+    redoc_url="/redoc" if _docs_ativos else None,
+    openapi_url="/openapi.json" if _docs_ativos else None,
     lifespan=lifespan,
 )
 
