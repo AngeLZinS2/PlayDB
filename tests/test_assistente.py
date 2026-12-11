@@ -1329,3 +1329,17 @@ def test_perguntar_com_chave_opencode_roteia_protocolos(monkeypatch: pytest.Monk
         "https://opencode.ai/inference/openai/v1/responses",
         "https://opencode.ai/inference/anthropic/v1/messages",
     ]
+
+
+def test_montar_contexto_limita_blocos_steam_e_sentimento():
+    """Regressao Groq 400: blocos `_bloco_steam` e `_bloco_sentimento` nao podem
+    despejar dezenas de milhares de jogos no prompt."""
+    from services.ml import assistente as modulo
+
+    ctx_steam = modulo.montar_contexto("quais jogos estao em promocao?")
+    for bloco in ctx_steam.blocos:
+        assert len(bloco.conteudo) < 12_000
+
+    ctx_sent = modulo.montar_contexto("qual o sentimento das avaliacoes na steam?")
+    for bloco in ctx_sent.blocos:
+        assert len(bloco.conteudo) < 12_000

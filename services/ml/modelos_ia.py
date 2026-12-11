@@ -116,7 +116,6 @@ MODELOS_GROQ = (
     ModeloIA("openai/gpt-oss-120b", "GPT-OSS 120B (mais capaz)", "OpenAI (Groq)"),
     ModeloIA("openai/gpt-oss-20b", "GPT-OSS 20B (mais rápido)", "OpenAI (Groq)"),
     ModeloIA("qwen/qwen3.8-27b", "Qwen 3.8 27B", "Qwen (Groq)"),
-    ModeloIA("allam-2-7b", "ALLaM 2 7B", "Outros (Groq)"),
 )
 
 #: Fallback do OpenCode Zen quando `/zen/v1/models` nao responde.

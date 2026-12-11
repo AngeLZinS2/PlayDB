@@ -621,6 +621,9 @@ def _pede_contagem_de_jogadores(pergunta: str) -> bool:
     return any(_normalizar(termo) in normalizada for termo in GATILHOS_JOGADORES)
 
 
+LIMITE_BLOCO_STEAM = 30
+
+
 def _bloco_steam(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente | None]:
     recentes = (
         select(FatoSnapshotJogoSteam)
@@ -643,7 +646,8 @@ def _bloco_steam(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente | None]:
             recentes.c.moeda,
         )
         .join(recentes, recentes.c.app_id == DimJogoSteam.app_id)
-        .order_by(desc(recentes.c.jogadores_simultaneos))
+        .order_by(desc(recentes.c.jogadores_simultaneos).nullslast())
+        .limit(LIMITE_BLOCO_STEAM)
     ):
         preco_texto = (
             "Gratuito" if preco is not None and preco == 0
@@ -664,10 +668,16 @@ def _bloco_steam(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente | None]:
                 )
             )
 
+    conteudo = (
+        "Top jogos do catalogo da Steam por jogadores simultaneos "
+        f"(ate {LIMITE_BLOCO_STEAM} exibidos):\n" + "\n".join(linhas)
+        if linhas
+        else "Nenhum jogo coletado."
+    )
     bloco = Bloco(
         "steam",
         "Catalogo da Steam (ultimo snapshot de cada jogo)",
-        "\n".join(linhas) or "Nenhum jogo coletado.",
+        conteudo,
     )
 
     # O grafico deste bloco e "quem tem mais gente jogando" - ele so responde
@@ -2646,6 +2656,7 @@ def _bloco_guia(pergunta: str, sessao) -> Bloco | None:
 #: Abaixo disso o percentual de um jogo e ruido (1 avaliacao negativa vira
 #: "0% positivas" e dispara o extremo por um caso isolado).
 RECEPCAO_MIN_AVALIACOES = 5
+LIMITE_BLOCO_SENTIMENTO = 30
 
 
 def _bloco_sentimento(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente]:
@@ -2676,26 +2687,9 @@ def _bloco_sentimento(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente]:
         .order_by(func.count().desc())
     ).all()
 
-    if por_jogo:
-        linhas.append("Recomendacao observada por jogo (rotulo real, nao previsao):")
-        for nome, total, pos in por_jogo:
-            linhas.append(
-                f"  {nome}: {round(100 * float(pos or 0) / total, 1)}% positivas "
-                f"em {total} avaliacoes"
-            )
-
-    bloco = Bloco(
-        "sentimento",
-        "Sentimento das avaliacoes",
-        "\n".join(linhas) or "Nenhuma avaliacao coletada.",
-    )
-
     # A lista/grafico por padrao mostra os MAIS avaliados (por volume) - uma
     # visao geral razoavel. Mas quando a pergunta pede o PIOR/MELHOR do nosso
-    # catalogo, o grafico tem que mostrar essa ponta (ordenado por
-    # percentual), senao ele mostra "os mais avaliados" enquanto o texto (que
-    # le a lista inteira) responde o jogo com a nota mais baixa/alta de fato -
-    # o grafico contradizendo a resposta.
+    # catalogo, ordena antes de limitar para o texto e o grafico baterem.
     extremo = _extremo_recepcao_pedido(pergunta)
     elegiveis = [linha for linha in por_jogo if linha[1] >= RECEPCAO_MIN_AVALIACOES] or list(por_jogo)
     if extremo == "pior":
@@ -2707,6 +2701,24 @@ def _bloco_sentimento(pergunta: str, sessao) -> tuple[Bloco, SerieAssistente]:
     else:
         ordenado = por_jogo
         titulo_serie = "Avaliações positivas por jogo (coletadas)"
+
+    if ordenado:
+        exibidos = ordenado[:LIMITE_BLOCO_SENTIMENTO]
+        linhas.append(
+            "Recomendacao observada por jogo (rotulo real, nao previsao; "
+            f"mostrando {len(exibidos)} de {len(por_jogo)} jogos com avaliacoes coletadas):"
+        )
+        for nome, total, pos in exibidos:
+            linhas.append(
+                f"  {nome}: {round(100 * float(pos or 0) / total, 1)}% positivas "
+                f"em {total} avaliacoes"
+            )
+
+    bloco = Bloco(
+        "sentimento",
+        "Sentimento das avaliacoes",
+        "\n".join(linhas) or "Nenhuma avaliacao coletada.",
+    )
 
     serie = SerieAssistente(
         chave="sentimento",
@@ -3827,9 +3839,17 @@ def perguntar(
             provedor_ia=provedor if chave_pessoal else None,
         )
 
-    contexto = "\n\n".join(
-        f"### {bloco.titulo}\n{bloco.conteudo}" for bloco in blocos
-    )
+    _MAX_CHARS_BLOCO = 12_000
+    _MAX_CHARS_CONTEXTO = 24_000
+    _partes_ctx: list[str] = []
+    for bloco in blocos:
+        conteudo_bloco = bloco.conteudo
+        if len(conteudo_bloco) > _MAX_CHARS_BLOCO:
+            conteudo_bloco = conteudo_bloco[:_MAX_CHARS_BLOCO] + "\n[... truncado por limite de tamanho ...]"
+        _partes_ctx.append(f"### {bloco.titulo}\n{conteudo_bloco}")
+    contexto = "\n\n".join(_partes_ctx)
+    if len(contexto) > _MAX_CHARS_CONTEXTO:
+        contexto = contexto[:_MAX_CHARS_CONTEXTO] + "\n[... truncado por limite de tamanho ...]" 
 
     def _corpo(mensagem_extra: str = "") -> dict[str, Any]:
         return {
