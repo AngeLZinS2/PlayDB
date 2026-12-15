@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { useDestaquesHome, useMaisJogadosSteam, useVisaoGeral } from "@models/api/consultas";
@@ -386,6 +386,18 @@ function Secao({
 const TAMANHO_PAREDE = 10;
 
 export function HomePagina() {
+  if (
+    typeof window !== "undefined" &&
+    typeof (window as Window & { androidBridge?: unknown }).androidBridge !== "undefined" &&
+    !sessionStorage.getItem("playdb_apk_iniciado")
+  ) {
+    sessionStorage.setItem("playdb_apk_iniciado", "1");
+    return <Navigate to="/painel" replace />;
+  }
+  return <HomeVitrine />;
+}
+
+function HomeVitrine() {
   const { t } = useTranslation();
   const heroRef = useParalaxeMouse<HTMLDivElement>();
   const geral = useVisaoGeral();

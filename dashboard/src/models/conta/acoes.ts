@@ -4,9 +4,12 @@
  * sentido na tela. O backend nunca entra nesse fluxo: e tudo direto
  * navegador <-> Firebase.
  *
- * No APK Android (Capacitor), `signInWithPopup` abriria o navegador externo e
- * perderia o `window.opener`; entao delegamos o login Google/GitHub ao plugin
- * nativo `FirebaseAuthentication` e conectamos o Web SDK via `signInWithCredential`.
+ * No APK Android (Capacitor com `server.url` remoto), o `native-bridge.js`
+ * injeta `window.androidBridge` e `window.Capacitor.nativePromise`, mas NAO
+ * expoe `Capacitor.isNativePlatform()` nem `Capacitor.Plugins.FirebaseAuthentication`.
+ * Por isso chamamos `Capacitor.nativePromise("FirebaseAuthentication", ...)`
+ * diretamente quando `window.androidBridge` esta presente, evitando cair no
+ * `signInWithPopup` (que abriria o navegador externo).
  */
 
 import { FirebaseError } from "firebase/app";
@@ -29,44 +32,67 @@ interface CredencialNativa {
   accessToken?: string;
 }
 
+interface ResultadoAuthNativo {
+  credential?: CredencialNativa | null;
+}
+
 interface CapacitorFirebaseAuthNativo {
-  signInWithGoogle(opcoes?: {
-    skipNativeAuth?: boolean;
-    useCredentialManager?: boolean;
-  }): Promise<{ credential?: CredencialNativa | null }>;
-  signInWithGithub(opcoes?: {
-    skipNativeAuth?: boolean;
-  }): Promise<{ credential?: CredencialNativa | null }>;
-  signOut(): Promise<void>;
+  signInWithGoogle(opcoes?: Record<string, unknown>): Promise<ResultadoAuthNativo>;
+  signInWithGithub(opcoes?: Record<string, unknown>): Promise<ResultadoAuthNativo>;
+  signOut(opcoes?: Record<string, unknown>): Promise<void>;
 }
 
 interface JanelaCapacitor extends Window {
+  androidBridge?: unknown;
   Capacitor?: {
     isNativePlatform?: () => boolean;
     getPlatform?: () => string;
+    nativePromise?: <T = unknown>(
+      pluginName: string,
+      methodName: string,
+      options?: Record<string, unknown>,
+    ) => Promise<T>;
     Plugins?: {
       FirebaseAuthentication?: CapacitorFirebaseAuthNativo;
     };
   };
 }
 
-function firebaseAuthNativo(): CapacitorFirebaseAuthNativo | null {
-  if (typeof window === "undefined") return null;
-  const cap = (window as JanelaCapacitor).Capacitor;
-  if (!cap?.isNativePlatform?.() || cap.getPlatform?.() !== "android") {
-    return null;
+function emApkAndroid(): boolean {
+  if (typeof window === "undefined") return false;
+  const win = window as JanelaCapacitor;
+  if (typeof win.androidBridge !== "undefined") return true;
+  return Boolean(
+    win.Capacitor?.isNativePlatform?.() && win.Capacitor?.getPlatform?.() === "android",
+  );
+}
+
+async function chamarFirebaseNativo<T>(
+  metodo: keyof CapacitorFirebaseAuthNativo,
+  opcoes: Record<string, unknown> = {},
+): Promise<T> {
+  const win = window as JanelaCapacitor;
+  if (typeof win.Capacitor?.nativePromise === "function") {
+    return win.Capacitor.nativePromise<T>("FirebaseAuthentication", metodo, opcoes);
   }
-  return cap.Plugins?.FirebaseAuthentication ?? null;
+  const plugin = win.Capacitor?.Plugins?.FirebaseAuthentication;
+  const fn = plugin?.[metodo];
+  if (typeof fn === "function") {
+    return (fn as (opts?: Record<string, unknown>) => Promise<T>).call(plugin, opcoes);
+  }
+  throw new Error("Bridge nativa do Firebase Authentication indisponivel neste APK.");
+}
+
+function textoErro(erro: unknown): string {
+  if (erro instanceof Error) return erro.message;
+  if (typeof erro === "object" && erro !== null && "message" in erro) {
+    return String((erro as { message: unknown }).message);
+  }
+  return String(erro ?? "");
 }
 
 function ehCancelamentoNativo(erro: unknown): boolean {
-  const texto =
-    erro instanceof Error
-      ? erro.message
-      : typeof erro === "object" && erro !== null && "message" in erro
-        ? String((erro as { message: unknown }).message)
-        : String(erro ?? "");
-  return /cancel|12501|status code: 16/i.test(texto);
+  return /cancel|12501|status code: 16/i.test(textoErro(erro));
 }
 
 export function mensagemErroConta(erro: unknown, t: TFunction): string {
@@ -97,6 +123,13 @@ export function mensagemErroConta(erro: unknown, t: TFunction): string {
   if (ehCancelamentoNativo(erro)) {
     return t("conta.erros.popupClosed");
   }
+  const msg = textoErro(erro);
+  if (/status code: 10\b|DEVELOPER_ERROR/i.test(msg)) {
+    return "Configuracao OAuth Android invalida (codigo 10). Verifique o SHA-1 no Firebase Console.";
+  }
+  if (/Bridge nativa|nao devolveu/i.test(msg)) {
+    return msg;
+  }
   return t("comum.erroGenerico");
 }
 
@@ -109,9 +142,8 @@ export function criarContaComEmailSenha(email: string, senha: string) {
 }
 
 export async function sairDaConta() {
-  const nativo = firebaseAuthNativo();
-  if (nativo) {
-    await nativo.signOut().catch(() => {});
+  if (emApkAndroid()) {
+    await chamarFirebaseNativo<void>("signOut", {}).catch(() => {});
   }
   return signOut(auth);
 }
@@ -122,18 +154,20 @@ export function redefinirSenhaPorEmail(email: string) {
 
 /**
  * Google e GitHub via popup na web e via Firebase Authentication nativo no
- * APK Android - mantém o fluxo inteiro dentro do app e conecta a sessão do
+ * APK Android - mantem o fluxo inteiro dentro do app e conecta a sessao do
  * Web SDK com `signInWithCredential`.
  */
 export async function entrarComGoogle() {
-  const nativo = firebaseAuthNativo();
-  if (nativo) {
-    let resultado: { credential?: CredencialNativa | null };
+  if (emApkAndroid()) {
+    let resultado: ResultadoAuthNativo;
     try {
-      resultado = await nativo.signInWithGoogle({ skipNativeAuth: true });
+      resultado = await chamarFirebaseNativo<ResultadoAuthNativo>("signInWithGoogle", {
+        skipNativeAuth: true,
+        useCredentialManager: true,
+      });
     } catch (erro) {
       if (ehCancelamentoNativo(erro)) throw erro;
-      resultado = await nativo.signInWithGoogle({
+      resultado = await chamarFirebaseNativo<ResultadoAuthNativo>("signInWithGoogle", {
         skipNativeAuth: true,
         useCredentialManager: false,
       });
@@ -141,7 +175,7 @@ export async function entrarComGoogle() {
     const idToken = resultado.credential?.idToken;
     const accessToken = resultado.credential?.accessToken;
     if (!idToken && !accessToken) {
-      throw new Error("Google sign-in nativo nao devolveu credencial.");
+      throw new Error("Google Login nativo nao devolveu credencial.");
     }
     return signInWithCredential(
       auth,
@@ -152,12 +186,13 @@ export async function entrarComGoogle() {
 }
 
 export async function entrarComGithub() {
-  const nativo = firebaseAuthNativo();
-  if (nativo) {
-    const resultado = await nativo.signInWithGithub({ skipNativeAuth: true });
+  if (emApkAndroid()) {
+    const resultado = await chamarFirebaseNativo<ResultadoAuthNativo>("signInWithGithub", {
+      skipNativeAuth: true,
+    });
     const accessToken = resultado.credential?.accessToken;
     if (!accessToken) {
-      throw new Error("GitHub sign-in nativo nao devolveu accessToken.");
+      throw new Error("GitHub Login nativo nao devolveu credencial.");
     }
     return signInWithCredential(auth, GithubAuthProvider.credential(accessToken));
   }

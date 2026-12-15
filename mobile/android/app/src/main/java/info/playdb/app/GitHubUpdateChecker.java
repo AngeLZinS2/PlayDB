@@ -1,19 +1,31 @@
 package info.playdb.app;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ClipDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
@@ -25,6 +37,8 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -39,6 +53,18 @@ public final class GitHubUpdateChecker {
         "https://github.com/AngeLZinS2/PlayDB/releases";
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static final int COL_CARD_BG = Color.parseColor("#111622");
+    private static final int COL_CARD_BORDER = Color.parseColor("#28334A");
+    private static final int COL_INNER_BG = Color.parseColor("#0B0F19");
+    private static final int COL_BADGE_BG = Color.parseColor("#0A0E17");
+    private static final int COL_PILL_BG = Color.parseColor("#0F2F26");
+    private static final int COL_PILL_FG = Color.parseColor("#40D19E");
+    private static final int COL_BLUE = Color.parseColor("#5A8CFF");
+    private static final int COL_BLUE_DARK = Color.parseColor("#081022");
+    private static final int COL_TEXT = Color.parseColor("#F1F4F9");
+    private static final int COL_TEXT_DIM = Color.parseColor("#9BA5B7");
+    private static final int COL_BTN_SEC_BG = Color.parseColor("#192133");
 
     private static volatile boolean checkedThisSession = false;
     private static volatile ReleaseInfo pendingInstallAfterPermission = null;
@@ -156,53 +182,356 @@ public final class GitHubUpdateChecker {
         }
     }
 
+    private static int dp(Activity activity, int value) {
+        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+    }
+
+    private static GradientDrawable roundedBox(int bgColor, int strokeColor, int strokePx, int radiusPx) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bgColor);
+        gd.setCornerRadius(radiusPx);
+        if (strokePx > 0) {
+            gd.setStroke(strokePx, strokeColor);
+        }
+        return gd;
+    }
+
+    private static Dialog createHudDialog(Activity activity, LinearLayout card, boolean cancelable) {
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(cancelable);
+        dialog.setCanceledOnTouchOutside(cancelable);
+
+        LinearLayout wrapper = new LinearLayout(activity);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.setPadding(dp(activity, 18), dp(activity, 18), dp(activity, 18), dp(activity, 18));
+        wrapper.addView(card, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        dialog.setContentView(wrapper);
+
+        Window win = dialog.getWindow();
+        if (win != null) {
+            win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int screenW = activity.getResources().getDisplayMetrics().widthPixels;
+            int maxW = Math.min(screenW, dp(activity, 420));
+            win.setLayout(maxW, WindowManager.LayoutParams.WRAP_CONTENT);
+            win.setDimAmount(0.72f);
+        }
+        return dialog;
+    }
+
+    private static LinearLayout createHudCard(Activity activity) {
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundedBox(COL_CARD_BG, COL_CARD_BORDER, dp(activity, 1), dp(activity, 22)));
+        int p = dp(activity, 20);
+        card.setPadding(p, p, p, p);
+        return card;
+    }
+
+    private static LinearLayout buildHeader(Activity activity, String title, String pillText, int pillBg, int pillFg) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        LinearLayout iconWrap = new LinearLayout(activity);
+        iconWrap.setGravity(Gravity.CENTER);
+        iconWrap.setBackground(roundedBox(COL_BADGE_BG, COL_CARD_BORDER, dp(activity, 1), dp(activity, 12)));
+        int boxSize = dp(activity, 42);
+        LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(boxSize, boxSize);
+        boxLp.rightMargin = dp(activity, 12);
+
+        ImageView icon = new ImageView(activity);
+        icon.setImageResource(R.mipmap.ic_launcher);
+        int iconSize = dp(activity, 30);
+        iconWrap.addView(icon, new LinearLayout.LayoutParams(iconSize, iconSize));
+        row.addView(iconWrap, boxLp);
+
+        LinearLayout titleCol = new LinearLayout(activity);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+
+        TextView pill = new TextView(activity);
+        pill.setText(pillText);
+        pill.setTextColor(pillFg);
+        pill.setTextSize(10f);
+        pill.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        pill.setLetterSpacing(0.08f);
+        pill.setBackground(roundedBox(pillBg, 0, 0, dp(activity, 99)));
+        pill.setPadding(dp(activity, 8), dp(activity, 3), dp(activity, 8), dp(activity, 3));
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        pillLp.bottomMargin = dp(activity, 4);
+        titleCol.addView(pill, pillLp);
+
+        TextView heading = new TextView(activity);
+        heading.setText(title);
+        heading.setTextColor(COL_TEXT);
+        heading.setTextSize(17f);
+        heading.setTypeface(Typeface.DEFAULT_BOLD);
+        titleCol.addView(heading);
+
+        row.addView(titleCol, colLp);
+        return row;
+    }
+
+    private static TextView createPrimaryButton(Activity activity, String label) {
+        TextView btn = new TextView(activity);
+        btn.setText(label);
+        btn.setTextColor(COL_BLUE_DARK);
+        btn.setTextSize(14f);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setBackground(roundedBox(COL_BLUE, 0, 0, dp(activity, 12)));
+        btn.setPadding(dp(activity, 16), dp(activity, 13), dp(activity, 16), dp(activity, 13));
+        return btn;
+    }
+
+    private static TextView createSecondaryButton(Activity activity, String label) {
+        TextView btn = new TextView(activity);
+        btn.setText(label);
+        btn.setTextColor(COL_TEXT_DIM);
+        btn.setTextSize(13.5f);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setBackground(roundedBox(COL_BTN_SEC_BG, COL_CARD_BORDER, dp(activity, 1), dp(activity, 12)));
+        btn.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12));
+        return btn;
+    }
+
+    private static List<String> parseReleaseBullets(String markdown) {
+        List<String> items = new ArrayList<>();
+        if (markdown == null || markdown.trim().isEmpty()) {
+            return items;
+        }
+        String[] lines = markdown.split("\\r?\\n");
+        for (String raw : lines) {
+            String s = raw.trim();
+            if (s.isEmpty()) {
+                continue;
+            }
+            if (s.startsWith("#")) {
+                continue;
+            }
+            if (s.toUpperCase(Locale.ROOT).contains("SHA-256")) {
+                continue;
+            }
+            if (s.startsWith("- ") || s.startsWith("* ") || s.startsWith("• ")) {
+                s = s.substring(2).trim();
+            }
+            s = s.replace("**", "").replace("__", "").replace("`", "").trim();
+            if (!s.isEmpty()) {
+                items.add(s);
+            }
+            if (items.size() >= 5) {
+                break;
+            }
+        }
+        return items;
+    }
+
     private static void showUpdatePrompt(Activity activity, String installed, ReleaseInfo latest) {
         if (activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
 
-        StringBuilder msg = new StringBuilder();
-        msg.append("Nova versão v").append(latest.version)
-            .append(" disponível no GitHub (instalada: v").append(installed).append(").");
+        LinearLayout card = createHudCard(activity);
+        card.addView(buildHeader(activity, "Atualização do PlayDB", "NOVA VERSÃO", COL_PILL_BG, COL_PILL_FG));
+
+        // Version pill bar
+        LinearLayout verStrip = new LinearLayout(activity);
+        verStrip.setOrientation(LinearLayout.HORIZONTAL);
+        verStrip.setGravity(Gravity.CENTER_VERTICAL);
+        verStrip.setBackground(roundedBox(COL_INNER_BG, COL_CARD_BORDER, dp(activity, 1), dp(activity, 12)));
+        verStrip.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        LinearLayout.LayoutParams stripLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        stripLp.topMargin = dp(activity, 14);
+
+        TextView verText = new TextView(activity);
+        verText.setText("v" + installed + "  →  v" + latest.version);
+        verText.setTextColor(COL_TEXT);
+        verText.setTextSize(13f);
+        verText.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        verStrip.addView(verText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
         if (latest.sizeBytes > 0) {
-            msg.append(String.format(Locale.US, "\nTamanho: %.1f MB", latest.sizeBytes / (1024.0 * 1024.0)));
+            TextView sizeText = new TextView(activity);
+            sizeText.setText(String.format(Locale.US, "%.1f MB", latest.sizeBytes / (1024.0 * 1024.0)));
+            sizeText.setTextColor(COL_BLUE);
+            sizeText.setTextSize(12f);
+            sizeText.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            verStrip.addView(sizeText);
         }
-        if (!latest.changelog.isEmpty()) {
-            String resumo = latest.changelog.length() > 360
-                ? latest.changelog.substring(0, 360) + "…"
-                : latest.changelog;
-            msg.append("\n\nNovidades:\n").append(resumo);
+        card.addView(verStrip, stripLp);
+
+        List<String> bullets = parseReleaseBullets(latest.changelog);
+        if (!bullets.isEmpty()) {
+            TextView secLabel = new TextView(activity);
+            secLabel.setText("O QUE MUDOU");
+            secLabel.setTextColor(COL_TEXT_DIM);
+            secLabel.setTextSize(10.5f);
+            secLabel.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+            secLabel.setLetterSpacing(0.08f);
+            LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            lblLp.topMargin = dp(activity, 14);
+            lblLp.bottomMargin = dp(activity, 6);
+            card.addView(secLabel, lblLp);
+
+            ScrollView scroll = new ScrollView(activity);
+            LinearLayout listBox = new LinearLayout(activity);
+            listBox.setOrientation(LinearLayout.VERTICAL);
+
+            for (String item : bullets) {
+                LinearLayout line = new LinearLayout(activity);
+                line.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                lineLp.bottomMargin = dp(activity, 7);
+
+                View dot = new View(activity);
+                dot.setBackground(roundedBox(COL_BLUE, 0, 0, dp(activity, 99)));
+                int dotSize = dp(activity, 6);
+                LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
+                dotLp.topMargin = dp(activity, 6);
+                dotLp.rightMargin = dp(activity, 9);
+                line.addView(dot, dotLp);
+
+                TextView tv = new TextView(activity);
+                tv.setText(item);
+                tv.setTextColor(COL_TEXT_DIM);
+                tv.setTextSize(13f);
+                tv.setLineSpacing(dp(activity, 2), 1.0f);
+                line.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                listBox.addView(line, lineLp);
+            }
+            scroll.addView(listBox);
+
+            LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            // Cap height safely so dialog never overflows small phones
+            if (bullets.size() > 3) {
+                scrollLp.height = dp(activity, 150);
+            }
+            card.addView(scroll, scrollLp);
         }
 
-        new AlertDialog.Builder(activity, androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
-            .setTitle("Atualização do PlayDB")
-            .setMessage(msg.toString())
-            .setPositiveButton("Atualizar agora", (dialog, which) -> beginUpdateFlow(activity, latest))
-            .setNegativeButton("Depois", null)
-            .show();
+        // Actions
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        actLp.topMargin = dp(activity, 16);
+
+        TextView btnLater = createSecondaryButton(activity, "Agora não");
+        LinearLayout.LayoutParams laterLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f);
+        laterLp.rightMargin = dp(activity, 8);
+
+        TextView btnUpdate = createPrimaryButton(activity, "Atualizar agora");
+        LinearLayout.LayoutParams updLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f);
+
+        actions.addView(btnLater, laterLp);
+        actions.addView(btnUpdate, updLp);
+        card.addView(actions, actLp);
+
+        Dialog dialog = createHudDialog(activity, card, true);
+        btnLater.setOnClickListener(v -> dialog.dismiss());
+        btnUpdate.setOnClickListener(v -> {
+            dialog.dismiss();
+            beginUpdateFlow(activity, latest);
+        });
+        dialog.show();
     }
 
     private static void beginUpdateFlow(Activity activity, ReleaseInfo latest) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
             && !activity.getPackageManager().canRequestPackageInstalls()) {
             pendingInstallAfterPermission = latest;
-            new AlertDialog.Builder(activity, androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
-                .setTitle("Permissão para instalar")
-                .setMessage(
-                    "Para atualizar direto pelo app, ative \"Permitir desta fonte\" nas configurações do Android para o PlayDB."
-                )
-                .setPositiveButton("Abrir configurações", (dialog, which) -> {
-                    Intent permIntent = new Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + activity.getPackageName())
-                    );
-                    activity.startActivity(permIntent);
-                })
-                .setNegativeButton("Cancelar", (dialog, which) -> pendingInstallAfterPermission = null)
-                .show();
+
+            LinearLayout card = createHudCard(activity);
+            card.addView(buildHeader(activity, "Permitir instalação", "PERMISSÃO", COL_INNER_BG, COL_BLUE));
+
+            TextView msg = new TextView(activity);
+            msg.setText(
+                "Para instalar a atualização direto pelo app, ative \"Permitir desta fonte\" nas configurações do Android para o PlayDB."
+            );
+            msg.setTextColor(COL_TEXT_DIM);
+            msg.setTextSize(13.5f);
+            msg.setLineSpacing(dp(activity, 3), 1.0f);
+            LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            msgLp.topMargin = dp(activity, 14);
+            card.addView(msg, msgLp);
+
+            LinearLayout actions = new LinearLayout(activity);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            actLp.topMargin = dp(activity, 16);
+
+            TextView btnCancel = createSecondaryButton(activity, "Cancelar");
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f);
+            cLp.rightMargin = dp(activity, 8);
+
+            TextView btnSettings = createPrimaryButton(activity, "Abrir ajustes");
+            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f);
+
+            actions.addView(btnCancel, cLp);
+            actions.addView(btnSettings, sLp);
+            card.addView(actions, actLp);
+
+            Dialog dialog = createHudDialog(activity, card, true);
+            btnCancel.setOnClickListener(v -> {
+                pendingInstallAfterPermission = null;
+                dialog.dismiss();
+            });
+            btnSettings.setOnClickListener(v -> {
+                dialog.dismiss();
+                Intent permIntent = new Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + activity.getPackageName())
+                );
+                activity.startActivity(permIntent);
+            });
+            dialog.show();
             return;
         }
         startDownloadAndInstall(activity, latest);
+    }
+
+    private static ProgressBar createStyledProgressBar(Activity activity, boolean indeterminate) {
+        ProgressBar pb = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        pb.setIndeterminate(indeterminate);
+        pb.setMax(100);
+
+        GradientDrawable track = roundedBox(COL_INNER_BG, COL_CARD_BORDER, dp(activity, 1), dp(activity, 99));
+        GradientDrawable fill = roundedBox(COL_BLUE, 0, 0, dp(activity, 99));
+        ClipDrawable clip = new ClipDrawable(fill, Gravity.START, ClipDrawable.HORIZONTAL);
+        LayerDrawable ld = new LayerDrawable(new android.graphics.drawable.Drawable[] { track, clip });
+        ld.setId(0, android.R.id.background);
+        ld.setId(1, android.R.id.progress);
+        pb.setProgressDrawable(ld);
+        return pb;
     }
 
     private static void startDownloadAndInstall(Activity activity, ReleaseInfo latest) {
@@ -210,33 +539,43 @@ public final class GitHubUpdateChecker {
             return;
         }
 
-        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-        LinearLayout container = new LinearLayout(activity);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(pad, pad, pad, pad / 2);
+        LinearLayout card = createHudCard(activity);
+        card.addView(buildHeader(activity, "Baixando atualização", "GITHUB RELEASES", COL_INNER_BG, COL_BLUE));
 
-        TextView statusText = new TextView(activity);
-        statusText.setTextColor(Color.parseColor("#ECEEF2"));
-        statusText.setText("Baixando v" + latest.version + " do GitHub…");
-        container.addView(statusText);
-
-        ProgressBar progressBar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-        progressBar.setIndeterminate(latest.sizeBytes <= 0);
-        progressBar.setMax(100);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+        LinearLayout statusRow = new LinearLayout(activity);
+        statusRow.setOrientation(LinearLayout.HORIZONTAL);
+        statusRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams srLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        lp.topMargin = Math.round(12 * activity.getResources().getDisplayMetrics().density);
-        container.addView(progressBar, lp);
+        srLp.topMargin = dp(activity, 16);
 
-        AlertDialog progressDialog = new AlertDialog.Builder(
-            activity, androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert
-        )
-            .setTitle("Atualizando PlayDB")
-            .setView(container)
-            .setCancelable(false)
-            .create();
+        TextView statusText = new TextView(activity);
+        statusText.setText("Conectando ao GitHub para baixar v" + latest.version + "…");
+        statusText.setTextColor(COL_TEXT_DIM);
+        statusText.setTextSize(13f);
+        statusText.setEllipsize(TextUtils.TruncateAt.END);
+        statusText.setSingleLine(true);
+        statusRow.addView(statusText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView pctText = new TextView(activity);
+        pctText.setText("0%");
+        pctText.setTextColor(COL_BLUE);
+        pctText.setTextSize(13f);
+        pctText.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        statusRow.addView(pctText);
+        card.addView(statusRow, srLp);
+
+        ProgressBar progressBar = createStyledProgressBar(activity, latest.sizeBytes <= 0);
+        LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            dp(activity, 10)
+        );
+        pbLp.topMargin = dp(activity, 10);
+        card.addView(progressBar, pbLp);
+
+        Dialog progressDialog = createHudDialog(activity, card, false);
         progressDialog.show();
 
         EXECUTOR.execute(() -> {
@@ -246,18 +585,19 @@ public final class GitHubUpdateChecker {
                         progressBar.setIndeterminate(false);
                         int pct = (int) Math.min(100L, (downloaded * 100L) / total);
                         progressBar.setProgress(pct);
+                        pctText.setText(pct + "%");
                         statusText.setText(String.format(
                             Locale.US,
-                            "Baixando v%s… %d%% (%.1f / %.1f MB)",
+                            "v%s · %.1f / %.1f MB",
                             latest.version,
-                            pct,
                             downloaded / (1024.0 * 1024.0),
                             total / (1024.0 * 1024.0)
                         ));
                     } else {
+                        pctText.setText("");
                         statusText.setText(String.format(
                             Locale.US,
-                            "Baixando v%s… %.1f MB",
+                            "Baixando v%s · %.1f MB",
                             latest.version,
                             downloaded / (1024.0 * 1024.0)
                         ));
@@ -296,7 +636,6 @@ public final class GitHubUpdateChecker {
         if (antigos != null) {
             for (File f : antigos) {
                 if (f.isFile()) {
-                    // Remove APKs de atualizacoes anteriores do cache.
                     f.delete();
                 }
             }
@@ -353,15 +692,55 @@ public final class GitHubUpdateChecker {
         if (activity.isFinishing() || activity.isDestroyed()) {
             return;
         }
-        new AlertDialog.Builder(activity, androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
-            .setTitle("Falha ao baixar atualização")
-            .setMessage("Não foi possível baixar o APK automaticamente (" + err + ").")
-            .setPositiveButton("Abrir no navegador", (dialog, which) -> {
-                Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(latest.htmlUrl));
-                activity.startActivity(browser);
-            })
-            .setNegativeButton("Fechar", null)
-            .show();
+
+        LinearLayout card = createHudCard(activity);
+        card.addView(buildHeader(
+            activity,
+            "Falha ao baixar",
+            "ERRO",
+            Color.parseColor("#331820"),
+            Color.parseColor("#FF7A8A")
+        ));
+
+        TextView msg = new TextView(activity);
+        msg.setText("Não foi possível baixar o APK automaticamente (" + err + ").");
+        msg.setTextColor(COL_TEXT_DIM);
+        msg.setTextSize(13.5f);
+        msg.setLineSpacing(dp(activity, 3), 1.0f);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        msgLp.topMargin = dp(activity, 14);
+        card.addView(msg, msgLp);
+
+        LinearLayout actions = new LinearLayout(activity);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        actLp.topMargin = dp(activity, 16);
+
+        TextView btnClose = createSecondaryButton(activity, "Fechar");
+        LinearLayout.LayoutParams clLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f);
+        clLp.rightMargin = dp(activity, 8);
+
+        TextView btnBrowser = createPrimaryButton(activity, "Abrir no navegador");
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f);
+
+        actions.addView(btnClose, clLp);
+        actions.addView(btnBrowser, brLp);
+        card.addView(actions, actLp);
+
+        Dialog dialog = createHudDialog(activity, card, true);
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+        btnBrowser.setOnClickListener(v -> {
+            dialog.dismiss();
+            Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(latest.htmlUrl));
+            activity.startActivity(browser);
+        });
+        dialog.show();
     }
 
     private static HttpURLConnection openConnection(String urlStr, String acceptHeader) throws IOException {

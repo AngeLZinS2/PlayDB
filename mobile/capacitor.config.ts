@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   appName: 'PlayDB',
   webDir: 'www',
   server: {
-    url: 'https://playdb.info/painel',
+    url: 'https://playdb.info',
     cleartext: false,
     errorPath: 'offline.html',
     allowNavigation: [

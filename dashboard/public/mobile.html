@@ -204,7 +204,7 @@
       <a href="#como">Como funciona</a>
       <a href="#codigo">Código aberto</a>
     </nav>
-    <a class="cta-mini" data-apk-link href="/downloads/PlayDB-1.0.2.apk" download="PlayDB-1.0.2.apk">Baixar APK</a>
+    <a class="cta-mini" data-apk-link href="/downloads/PlayDB-1.0.3.apk" download="PlayDB-1.0.3.apk">Baixar APK</a>
   </div>
 </header>
 
@@ -212,7 +212,7 @@
   <section class="hero">
     <div class="wrap grid">
       <div>
-        <span class="eyebrow" id="apkEyebrow">App móvel · Android v1.0.2</span>
+        <span class="eyebrow" id="apkEyebrow">App móvel · Android v1.0.3</span>
         <h1>O dado de esports<br>que cabe no <span class="amber">bolso</span>.</h1>
         <p class="lede">
           A mesma coleta que roda no <a class="mono" style="color:var(--blue-soft)" href="/">playdb.info</a> —
@@ -220,7 +220,7 @@
           sem conta, feito a partir do próprio site.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" data-apk-link id="heroApkBtn" href="/downloads/PlayDB-1.0.2.apk" download="PlayDB-1.0.2.apk">Baixar APK (Android) ↓</a>
+          <a class="btn btn-primary" data-apk-link id="heroApkBtn" href="/downloads/PlayDB-1.0.3.apk" download="PlayDB-1.0.3.apk">Baixar APK (Android) ↓</a>
           <a class="btn btn-ghost" href="/">Abrir no navegador →</a>
         </div>
         <div class="chips">
@@ -327,7 +327,7 @@
           coleta a cada 5–30 min<br>
           <b>previsão</b> Bradley-Terry por jogo<br>
           detalhe ao vivo: vlr.gg · LoL Esports<br>
-          <span style="color:var(--green)" id="cardStatus">— APK v1.0.2 + auto-update via GitHub —</span>
+          <span style="color:var(--green)" id="cardStatus">— APK v1.0.3 + auto-update via GitHub —</span>
         </div>
       </div>
     </div>
@@ -341,18 +341,18 @@
       <div class="oss" style="margin-top:26px">
         <div>
           <div class="actions" style="margin-top:0">
-            <a class="btn btn-primary" data-apk-link id="mainApkBtn" href="/downloads/PlayDB-1.0.2.apk" download="PlayDB-1.0.2.apk">Baixar PlayDB-1.0.2.apk (4,5 MB) ↓</a>
+            <a class="btn btn-primary" data-apk-link id="mainApkBtn" href="/downloads/PlayDB-1.0.3.apk" download="PlayDB-1.0.3.apk">Baixar PlayDB-1.0.3.apk (4,5 MB) ↓</a>
             <a class="btn btn-ghost" href="https://github.com/AngeLZinS2/PlayDB/releases" target="_blank" rel="noreferrer">Ver Releases no GitHub ↗</a>
           </div>
           <p class="nsmall" id="releaseNotes" style="margin-top:14px;color:var(--ink-dim)">Inclui verificador de atualização automático via GitHub Releases.</p>
           <p class="nsmall">também funciona como web app: abra <a style="color:var(--blue-soft)" href="/">playdb.info</a> no Chrome do celular → menu → adicionar à tela inicial.</p>
         </div>
         <div class="card">
-          <b>Versão:</b> <span id="apkVersion">v1.0.2</span><br>
+          <b>Versão:</b> <span id="apkVersion">v1.0.3</span><br>
           <b>Pacote:</b> info.playdb.app<br>
           <b>Tamanho:</b> <span id="apkSize">4,5 MB (4.711.193 bytes)</span><br>
           <b>Publicado:</b> <span id="apkDate">15/12/2026</span><br>
-          <b>SHA-256 (v1.0.2):</b> <span style="word-break:break-all;font-size:11px">2829c82e3051424a6ee21a96344a9df3dd2e1146dea7a5d9aeedbc7e889623d7</span>
+          <b>SHA-256 (v1.0.3):</b> <span style="word-break:break-all;font-size:11px">48332410f84ca3713bf76a61bfec04b298d31417224e2d49ee146a6ca8d72cd3</span>
         </div>
       </div>
     </div>
@@ -363,7 +363,7 @@
   <div class="wrap">
     <span>PlayDB · projeto de TCC · <a href="/" style="color:var(--ink-dim)">playdb.info</a></span>
     <span style="display:flex;gap:10px">
-      <a class="badge-store" data-apk-link id="footerApkBadge" href="/downloads/PlayDB-1.0.2.apk" download="PlayDB-1.0.2.apk">▲ Android · v1.0.2 disponível</a>
+      <a class="badge-store" data-apk-link id="footerApkBadge" href="/downloads/PlayDB-1.0.3.apk" download="PlayDB-1.0.3.apk">▲ Android · v1.0.3 disponível</a>
       <span class="badge-store"> iOS · avaliando</span>
     </span>
   </div>
@@ -437,7 +437,7 @@
         return a && a.name && a.name.toLowerCase().endsWith(".apk") && a.browser_download_url;
       });
       if(!asset) return;
-      var ver = (rel.tag_name || "").replace(/^v/i, "") || "1.0.2";
+      var ver = (rel.tag_name || "").replace(/^v/i, "") || "1.0.3";
       var mb = asset.size ? (asset.size / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB" : "";
       document.querySelectorAll("[data-apk-link]").forEach(function(el){
         el.href = asset.browser_download_url;
